@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9f9f5" />
+    <title>LexAtlas · 全球法律图鉴</title>
+    <meta
+      name="description"
+      content="选择法律专题，探索世界地图，比较不同法域的官方材料与研究争点。"
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="geography.js"></script>
+    <script defer src="copyright.js"></script>
+    <script defer src="topics.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳至正文</a>
+    <header id="header"></header>
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      <div class="footbrand">LexAtlas<span>.</span></div>
+      <span>全球法律图鉴</span><button data-act="about">关于图鉴与资料</button>
+    </footer>
+    <dialog id="dialog"><div id="modal"></div></dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <noscript>请启用 JavaScript 以使用交互地图和法域比较。</noscript>
+  </body>
+</html>

@@ -2,31 +2,79 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f0f0ee" />
-    <title>LexAtlas · 全球法律图鉴</title>
     <meta
-      name="description"
-      content="选择法律专题，探索世界地图，比较不同法域的官方材料与研究争点。"
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
+    <meta name="theme-color" content="#f0f0ee" />
+    <title>LexAtlas · 选择法律领域</title>
+    <meta name="description" content="上下滚动图册，选择你想探索的法律领域。" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="geography.js"></script>
-    <script defer src="copyright.js"></script>
-    <script defer src="topics.js"></script>
-    <script defer src="app.js"></script>
-    <script defer src="relief.js"></script>
+    <link rel="stylesheet" href="gallery.css" />
+    <script defer src="gallery.js"></script>
   </head>
   <body>
-    <a class="skip" href="#main">跳至正文</a>
-    <header id="header"></header>
-    <main id="main" tabindex="-1"></main>
-    <footer>
-      <div class="footbrand">LexAtlas<span>.</span></div>
-      <span>全球法律图鉴</span><button data-act="about">关于图鉴与资料</button>
-    </footer>
-    <dialog id="dialog"><div id="modal"></div></dialog>
-    <div class="toast" id="toast" role="status"></div>
-    <noscript>请启用 JavaScript 以使用交互地图和法域比较。</noscript>
+    <div class="gallery" id="gallery">
+      <header class="mast">
+        <a class="brand" href="#field/copyright" aria-label="LexAtlas 首页"
+          >LEXATLAS</a
+        >
+        <nav aria-label="首页导航">
+          <button data-open="index" aria-label="Fields · 领域目录">
+            FIELDS
+          </button>
+          <button data-open="about" aria-label="About · 关于图鉴">ABOUT</button>
+          <button data-open="selected" aria-label="Selected · 已选领域">
+            SELECTED
+          </button>
+          <button
+            class="icon-btn"
+            id="theme"
+            aria-label="切换深色模式"
+            aria-pressed="false"
+          ></button>
+          <button
+            class="icon-btn"
+            id="sound"
+            aria-label="打开翻页音效"
+            aria-pressed="false"
+          ></button>
+        </nav>
+      </header>
+      <main id="stage" aria-label="法律领域转鼓">
+        <div class="drum" id="drum"></div>
+        <p id="meta" class="meta"></p>
+        <button id="dial" class="dial" aria-label="选择当前法律领域">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <path
+                id="type-ring"
+                d="M60,60m-48,0a48,48 0 1,1 96,0a48,48 0 1,1 -96,0"
+              />
+            </defs>
+            <text>
+              <textPath href="#type-ring" textLength="300">
+                SELECT A FIELD · SELECT A FIELD ·
+              </textPath>
+            </text>
+            <circle cx="60" cy="60" r="33" /></svg
+          ><span aria-hidden="true">↗</span>
+        </button>
+        <nav id="rail" class="rail" aria-label="按领域跳转"></nav>
+        <div id="ribbon" class="ribbon" aria-hidden="true"></div>
+        <h1 id="heading" class="sr"></h1>
+      </main>
+      <footer>
+        <span id="caption"></span
+        ><button id="scroll-next" aria-label="浏览下一个领域">
+          <i></i>SCROLL TO BROWSE</button
+        ><span id="folio"></span>
+      </footer>
+      <div id="selection-toast" role="status" aria-live="polite"></div>
+    </div>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div id="panel-content"></div>
+    </dialog>
+    <noscript>请启用 JavaScript 以滚动选择法律领域。</noscript>
   </body>
 </html>

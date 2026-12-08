@@ -584,10 +584,12 @@
       $("#detail-title").textContent = fields[i].zh;
       $("#detail-en").textContent = fields[i].en;
       $("#return-field").href = "#field/" + id;
+      window.LexNews.open(fields[i]);
       document.title = fields[i].zh + " · LexAtlas";
       $("#detail-title").focus({ preventScroll: true });
       return;
     }
+    window.LexNews.close();
     detail.hidden = true;
     gallery.hidden = false;
     if (restoring) {

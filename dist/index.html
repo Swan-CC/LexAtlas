@@ -11,6 +11,8 @@
     <meta name="description" content="上下滚动图册，选择你想探索的法律领域。" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="gallery.css" />
+    <link rel="stylesheet" href="news.css" />
+    <script defer src="news.js"></script>
     <script defer src="gallery.js"></script>
   </head>
   <body>
@@ -79,10 +81,62 @@
       <div id="selection-toast" role="status" aria-live="polite"></div>
     </div>
     <main id="detail" class="detail" hidden>
-      <a id="return-field" href="#field/copyright">返回领域选择</a>
-      <div>
-        <p id="detail-en" lang="en"></p>
-        <h1 id="detail-title" tabindex="-1"></h1>
+      <div class="news-shell">
+        <header class="news-mast">
+          <span class="brand">LEXATLAS</span
+          ><a id="return-field" href="#field/copyright">返回领域选择</a>
+        </header>
+        <div class="news-title">
+          <p id="detail-en" lang="en"></p>
+          <h1 id="detail-title" tabindex="-1"></h1>
+        </div>
+        <div class="observatory">
+          <section class="geo-column" aria-labelledby="geo-title">
+            <div class="section-line">
+              <h2 id="geo-title">法域分布</h2>
+              <span lang="en">World atlas</span>
+            </div>
+            <figure class="globe-figure">
+              <canvas
+                id="news-globe"
+                tabindex="0"
+                role="img"
+                aria-label="可旋转的地球。拖动或使用方向键旋转，点击国家筛选资讯，也可使用下方的法域按钮。"
+              ></canvas>
+              <figcaption>
+                <span class="globe-key"><i></i>有专题资料</span
+                ><button id="reset-globe" type="button">复位视角</button>
+              </figcaption>
+            </figure>
+            <p class="drag-guide">拖动旋转地球，点击国家筛选资讯。</p>
+            <div id="jur-picks" role="group" aria-label="选择法域"></div>
+            <p class="map-credit">
+              地图数据 ·
+              <a
+                href="https://www.naturalearthdata.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Natural Earth</a
+              >
+            </p>
+          </section>
+          <section class="feed-column" aria-labelledby="feed-title">
+            <div class="section-line">
+              <h2 id="feed-title">全球资讯</h2>
+              <span lang="en">Field notes</span>
+            </div>
+            <div
+              id="news-types"
+              class="dot-track"
+              role="group"
+              aria-label="按资讯类型筛选"
+            ></div>
+            <div class="feed-status" role="status">
+              <span id="feed-count"></span><span>按资料日期倒序</span>
+            </div>
+            <div id="news-list"></div>
+          </section>
+        </div>
       </div>
     </main>
     <dialog id="panel" aria-labelledby="panel-title">

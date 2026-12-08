@@ -614,42 +614,10 @@ dialog {
   max-height: calc(90dvh - 56px);
   overflow: auto;
 }
-.detail {
-  min-height: 100dvh;
-  padding: clamp(24px, 4vw, 68px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  background: var(--bg);
-}
 .detail[hidden],
 .gallery[hidden] {
   display: none;
 }
-.detail a {
-  position: absolute;
-  top: 5vh;
-  color: var(--muted);
-  font-size: 0.95rem;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.detail p {
-  font: 400 clamp(0.8rem, 1.2vw, 1.1rem) var(--mono);
-  letter-spacing: 0.07em;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.detail h1 {
-  font: 500 clamp(2.5rem, 7vw, 6rem) / 1.15 var(--sans);
-  letter-spacing: -0.045em;
-  margin: 0;
-}
-.detail h1:focus {
-  outline: 0;
-}
-
 @media (max-width: 650px) {
   .mast nav {
     gap: 9px;

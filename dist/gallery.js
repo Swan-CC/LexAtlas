@@ -174,6 +174,10 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[key] + "</svg>";
   const imageSrc = (id) =>
     window.lexCoverImages?.[id] || "covers/" + id + ".webp";
+  const detail = $("#detail"),
+    menuTabs = $("#menu-tabs"),
+    fieldTabs = $("#field-tabs");
+  let openMenu = "";
   const initial = Math.max(0, indexOf(location.hash.split("/")[1]));
   let current = initial,
     position = initial,
@@ -195,22 +199,33 @@
     labels = [],
     ticks = [];
   fields.forEach((f, i) => {
-    const face = document.createElement("button");
+    const face = document.createElement("a");
+    face.href = "#detail/" + f.id;
     face.className = "face";
     face.dataset.field = f.id;
     face.style.setProperty("--paper", f.paper);
     face.style.setProperty("--face-ink", f.light ? "#f1f2ec" : "#192019");
-    face.setAttribute("aria-label", "选择" + f.zh);
+    face.setAttribute("aria-label", "进入" + f.zh);
     face.innerHTML =
       '<img draggable="false" alt=""><span class="imprint">LexAtlas</span><span class="catalogue">FIELD STUDIES / ' +
       number(i) +
       '</span><span class="cover-title"></span><span class="cursor-tag"></span>';
     face.querySelector("img").src = imageSrc(f.id);
     face.querySelector(".cover-title").textContent = f.question;
-    face.addEventListener("click", () => {
+    face.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
       if (performance.now() > suppressClickUntil && i === current)
-        selectCurrent();
+        enterField(i);
     });
+    face.querySelector(".cursor-tag").textContent = "OPEN FIELD";
+    const option = document.createElement("button");
+    option.textContent = f.zh;
+    option.title = f.zh;
+    option.setAttribute("aria-label", f.zh);
+    option.dataset.index = i;
+    option.onclick = () => jump(i);
+    fieldTabs.append(option);
     face.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || i !== current || drag) return;
       const r = face.getBoundingClientRect();
@@ -232,7 +247,7 @@
     label.textContent = f.en;
     label.addEventListener("click", () => {
       if (performance.now() > suppressClickUntil) {
-        if (i === current) selectCurrent();
+        if (i === current) enterField(i);
         else jump(i);
       }
     });
@@ -303,22 +318,52 @@
       label.style.opacity = String(0.16 + 0.52 * Math.max(0, 1 - near));
     }
   }
+  function mark(track, button) {
+    for (const option of track.querySelectorAll("button"))
+      option.setAttribute("aria-current", String(option === button));
+    track.style.setProperty("--dot-x", button.offsetLeft + 1 + "px");
+    if (!track.classList.contains("ready"))
+      requestAnimationFrame(() => track.classList.add("ready"));
+  }
+  function syncFieldFilter(animate) {
+    const active = fieldTabs.querySelector('[data-index="' + current + '"]');
+    mark(fieldTabs, active);
+    const strip = fieldTabs.parentElement,
+      left = active.offsetLeft,
+      right = left + active.offsetWidth;
+    const scroll = strip.scrollLeft;
+    if (left < scroll + 3 || right > scroll + strip.clientWidth - 3) {
+      strip.scrollTo({
+        left: left - (strip.clientWidth - active.offsetWidth) / 2,
+        behavior: animate && !reduced.matches ? "smooth" : "instant",
+      });
+    }
+  }
+  function syncMenu() {
+    const active = menuTabs.querySelector(
+      '[data-open="' + (openMenu || "index") + '"]',
+    );
+    mark(menuTabs, active);
+    for (const button of menuTabs.querySelectorAll("button"))
+      button.setAttribute(
+        "aria-expanded",
+        String(button.dataset.open === openMenu),
+      );
+  }
   function metadata(i) {
     current = i;
     const f = fields[i];
-    $("#meta").textContent = f.area + " / " + f.zh + " / " + number(i);
+    syncFieldFilter(true);
     $("#heading").textContent = f.zh + " · " + f.en;
     $("#caption").textContent = f.caption;
     $("#folio").textContent =
       "GLOBAL LEGAL ATLAS · " + number(i) + " / " + count;
-    $("#dial").setAttribute("aria-label", "选择" + f.zh);
-    faces.forEach((face, k) => {
-      face.querySelector(".cursor-tag").textContent =
-        selected === fields[k].id ? "SELECTED" : "SELECT FIELD";
-    });
     ticks.forEach((t, k) => t.setAttribute("aria-current", String(i === k)));
   }
   function measure() {
+    if (gallery.hidden) return;
+    syncMenu();
+    syncFieldFilter(false);
     cardH =
       faces[current].offsetHeight ||
       parseFloat(getComputedStyle(faces[current]).height);
@@ -435,7 +480,7 @@
     if (
       e.button !== 0 ||
       !e.isPrimary ||
-      e.target.closest(".rail,.dial,.ribbon-label")
+      e.target.closest(".rail,.ribbon-label")
     )
       return;
     drag = {
@@ -484,7 +529,15 @@
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
   document.addEventListener("keydown", (e) => {
-    if (panel.open || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return;
+    if (
+      gallery.hidden ||
+      panel.open ||
+      e.metaKey ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.shiftKey
+    )
+      return;
     if (
       [
         "ArrowDown",
@@ -505,9 +558,52 @@
         step(["ArrowDown", "PageDown", "ArrowRight"].includes(e.key) ? 1 : -1);
     }
   });
-  window.addEventListener("hashchange", () => {
-    const to = indexOf(location.hash.split("/")[1]);
-    if (to >= 0) jump(to);
+  function enterField(i) {
+    const id = fields[i].id;
+    cancelAnimationFrame(animation);
+    animation = 0;
+    drag = null;
+    history.replaceState(null, "", "#field/" + id);
+    history.pushState({ galleryReturn: id }, "", "#detail/" + id);
+    route();
+  }
+  function route() {
+    const [page, id] = location.hash.slice(1).split("/");
+    const i = indexOf(id);
+    const showDetail = page === "detail" && i >= 0;
+    const restoring = gallery.hidden;
+    if (panel.open) closePanel();
+    if (showDetail) {
+      cancelAnimationFrame(animation);
+      animation = 0;
+      drag = null;
+      selected = id;
+      write("selected", id);
+      detail.hidden = false;
+      gallery.hidden = true;
+      $("#detail-title").textContent = fields[i].zh;
+      $("#detail-en").textContent = fields[i].en;
+      $("#return-field").href = "#field/" + id;
+      document.title = fields[i].zh + " · LexAtlas";
+      $("#detail-title").focus({ preventScroll: true });
+      return;
+    }
+    detail.hidden = true;
+    gallery.hidden = false;
+    if (restoring) {
+      target = i >= 0 ? i : 0;
+      settle(false);
+      measure();
+      faces[current].focus({ preventScroll: true });
+    } else if (i >= 0 && i !== current) jump(i);
+  }
+  window.addEventListener("hashchange", route);
+  $("#return-field").addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (history.state?.galleryReturn === location.hash.split("/")[1])
+      history.back();
+    else location.replace(e.currentTarget.href);
   });
   function toast(text) {
     clearTimeout(toastTimer);
@@ -517,18 +613,20 @@
       1650,
     );
   }
-  function selectCurrent() {
-    const f = fields[current];
-    if (selected === f.id) {
-      openPanel("selected");
-      return;
-    }
-    selected = f.id;
-    write("selected", selected);
-    metadata(current);
-    toast("已选择「" + f.zh + "」");
+  function closePanel(restoreFocus = false) {
+    const trigger = menuTabs.querySelector('[data-open="' + openMenu + '"]');
+    panel.close();
+    openMenu = "";
+    syncMenu();
+    if (restoreFocus) trigger?.focus({ preventScroll: true });
   }
   function openPanel(name) {
+    if (panel.open && openMenu === name) {
+      closePanel(true);
+      return;
+    }
+    openMenu = name;
+    syncMenu();
     const title = {
       index: "选择领域",
       about: "关于 LexAtlas",
@@ -551,46 +649,47 @@
         b.setAttribute("aria-current", String(current === i));
         b.innerHTML = "<span>" + f.zh + "</span><small>" + f.en + "</small>";
         b.onclick = () => {
-          panel.close();
+          closePanel();
           jump(i);
+          fieldTabs
+            .querySelector('[data-index="' + i + '"]')
+            .focus({ preventScroll: true });
         };
         list.append(b);
       });
     } else if (name === "about") {
       body.innerHTML =
-        "<p>LexAtlas 全球法律图鉴收录 12 个法律研究领域。滚动鼠标、上下滑动，或使用方向键翻看封面。点击当前封面即可选定领域。</p>";
+        "<p>LexAtlas 全球法律图鉴收录 12 个法律研究领域。滚动鼠标、上下滑动，或使用方向键翻看封面。点击封面即可进入对应领域。</p>";
     } else {
       const f = fields.find((f) => f.id === selected);
       body.innerHTML = f
         ? "<p>" + f.zh + "<br><small>" + f.en + "</small></p>"
-        : "<p>点击一张领域封面，即可将它选为当前研究方向。</p>";
+        : "<p>打开领域后，可以从这里再次进入。</p>";
       const b = document.createElement("button");
       b.className = "panel-jump";
-      b.textContent = f ? "定位到该领域" : "浏览领域";
+      b.textContent = f ? "进入该领域" : "浏览领域";
       b.onclick = () => {
-        panel.close();
-        if (f) jump(indexOf(f.id));
+        closePanel(true);
+        if (f) enterField(indexOf(f.id));
       };
       body.append(b);
     }
-    area.querySelector(".panel-close").onclick = () => panel.close();
-    if (!panel.open) panel.showModal();
+    area.querySelector(".panel-close").onclick = () => closePanel(true);
+    if (!panel.open) panel.show();
   }
-  document
+  menuTabs
     .querySelectorAll("[data-open]")
     .forEach((b) => (b.onclick = () => openPanel(b.dataset.open)));
-  panel.addEventListener("click", (e) => {
-    if (e.target !== panel) return;
-    const r = panel.getBoundingClientRect();
-    if (
-      e.clientX < r.left ||
-      e.clientX > r.right ||
-      e.clientY < r.top ||
-      e.clientY > r.bottom
-    )
-      panel.close();
+  document.addEventListener("pointerdown", (e) => {
+    if (panel.open && !panel.contains(e.target) && !menuTabs.contains(e.target))
+      closePanel();
   });
-  $("#dial").onclick = selectCurrent;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel.open) {
+      e.preventDefault();
+      closePanel(true);
+    }
+  });
   $("#scroll-next").onclick = () => step(1);
   function theme() {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -654,6 +753,7 @@
   metadata(initial);
   measure();
   settle(false);
+  route();
   const resize = new ResizeObserver(measure);
   resize.observe(gallery);
 })();

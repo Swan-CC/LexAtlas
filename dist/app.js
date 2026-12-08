@@ -122,11 +122,7 @@ let page = "atlas",
   view = "side",
   issue = 0,
   kind = "全部",
-  zoom = 1,
-  pan = [0, 0],
-  drag = null,
-  toastTimer,
-  focusTimer;
+  toastTimer;
 const modal = $("#dialog");
 function notify(msg) {
   $("#toast").textContent = msg;
@@ -147,34 +143,19 @@ function button(action, label, icon = "", extra = "") {
   );
 }
 function header() {
-  const n = favorites.length + follows.length;
+  const groups = [
+    ["atlas", "全球探索", ["atlas", "jur", "article"]],
+    ["select", "比较研究", ["select", "report"]],
+    ["saved", "我的收藏", ["saved"]],
+  ];
   $("#header").innerHTML =
-    '<div class="topbar wrap"><a class="brand" href="#atlas/' +
-    topic +
-    '" aria-label="LexAtlas 首页"><img src="icon.svg" alt=""><span>LexAtlas<b>.</b></span></a><nav aria-label="主导航"><a class="' +
-    (["atlas", "jur", "article"].includes(page) ? "on" : "") +
-    '" href="#atlas/' +
-    topic +
-    '">全球探索</a><a class="' +
-    (["select", "report"].includes(page) ? "on" : "") +
-    '" href="#select/' +
-    topic +
-    '">比较研究</a></nav><div class="headacts"><button data-act="search" aria-label="搜索">' +
-    ic("search") +
-    '</button><i class="divider"></i><a href="#saved/' +
-    topic +
-    '" aria-label="我的收藏">' +
-    ic("bookmark") +
-    '<span class="long">我的收藏</span>' +
-    (n ? '<span class="count">' + n + "</span>" : "") +
-    "</a></div></div>";
+    `<div class="topbar wrap"><a class="brand" href="#atlas/${topic}" aria-label="LexAtlas 首页"><img src="icon.svg" alt=""><span>LEXATLAS</span></a><span class="brand-caption">全球法律图鉴</span><nav aria-label="主导航" data-dots="navigation">${groups.map(([pg, name, pages]) => `<a href="#${pg}/${topic}" aria-label="${name}" class="${pages.includes(page) ? "on" : ""}">${name}</a>`).join("")}</nav><button data-act="search" class="head-search" aria-label="搜索">${ic("search")}</button></div>`;
 }
 function navigate(hash) {
   if (location.hash === hash) renderRoute();
   else location.hash = hash;
 }
 function renderRoute() {
-  clearTimeout(focusTimer);
   $("#toast").className = "toast";
   if (modal.open) modal.close();
   const [pg, tid, arg, tab] = location.hash.slice(1).split("/");
@@ -185,8 +166,6 @@ function renderRoute() {
   jur = "";
   id = "";
   kind = "全部";
-  zoom = 1;
-  pan = [0, 0];
   if (page === "jur") {
     if (covered(topic).includes(arg)) jur = arg;
     else page = "atlas";
@@ -229,7 +208,13 @@ function paint() {
     report: reportPage,
     saved: savedPage,
   }[page]();
-  bindMap();
+  relief.mount();
+  syncDots();
+  const strip = document.querySelector(".filter-scroll"),
+    active = strip?.querySelector(".on");
+  if (active && strip.scrollWidth > strip.clientWidth)
+    strip.scrollLeft =
+      active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
 }
 function trail(parts) {
   return (
@@ -275,321 +260,31 @@ function card(r, style = "doccard") {
   );
 }
 function topicPills() {
-  let ids = ["copyright", "ai", "privacy", "platform", "competition"];
-  if (!ids.includes(topic)) ids = [topic, ...ids.slice(0, 4)];
-  return (
-    '<div class="pills"><div class="scroller">' +
-    ids
-      .map(
-        (t) =>
-          '<button class="pill ' +
-          (t === topic ? "on" : "") +
-          '" aria-pressed="' +
-          (t === topic) +
-          '" data-topic="' +
-          t +
-          '">' +
-          ic(topicInfo[t][1]) +
-          tname(t) +
-          "</button>",
-      )
-      .join("") +
-    '</div><button class="pill alltopics" data-act="topics">' +
-    ic("grid") +
-    "全部专题</button></div>"
-  );
+  const pinned = ["copyright", "ai", "privacy", "platform", "competition"];
+  const ids = pinned.includes(topic) ? pinned : [...pinned.slice(0, 4), topic];
+  return `<div class="filters"><span class="filter-label">研究专题</span><div class="filter-scroll"><div class="filter-options" data-dots="primary-topics">${ids.map((t) => `<button data-topic="${t}" class="${t === topic ? "on" : ""}" aria-pressed="${t === topic}">${tname(t)}</button>`).join("")}</div></div><button class="alltopics" data-act="topics">全部专题 ${ic("grid")}</button></div>`;
 }
 function home() {
-  const active = covered(topic);
-  const picks = active.slice(0, 3).map((j) => docs(topic, j)[0]);
-  return (
-    '<div class="intro"><div><h1>全球法律图鉴</h1><p>从世界地图出发，探索同一法律议题在不同法域的实践。</p></div><div class="metrics"><div><strong>' +
-    Object.keys(topicInfo).length +
-    "</strong><small>研究专题</small></div><div><strong>" +
-    new Set(records.map((r) => r.jur)).size +
-    "</strong><small>收录法域</small></div></div></div>" +
-    topicPills() +
-    '<section><div class="maphead"><div><h2>法域探索</h2><i class="en">World Atlas</i></div><div class="mode"><a class="on" href="#atlas/' +
-    topic +
-    '">' +
-    ic("map") +
-    '探索</a><a href="#select/' +
-    topic +
-    '">' +
-    ic("compare") +
-    "比较</a></div></div>" +
-    mapPanel(false) +
-    '</section><div class="rowhead"><div><h2>专题选读</h2><i class="en">Selected Readings</i></div><button class="linkbutton" data-act="readings">' +
-    ic("book") +
-    "全部资料（" +
-    docs(topic).length +
-    '）</button></div><div class="cards">' +
-    picks.map((r) => card(r)).join("") +
-    "</div>"
-  );
-}
-function makeCompass() {
-  return '<svg class="compass" viewBox="0 0 38 66" aria-hidden="true"><text x="19" y="10" text-anchor="middle" fill="#43594b" font-family="Georgia" font-size="12">N</text><g transform="translate(19 36)" stroke="#6b7f6d" stroke-width=".8"><circle r="10" fill="none"/><path d="M0-20 4-2 0 0zM0 0l-4 2 4 18z" fill="#48614e"/><path d="M0-20-4-2 0 0zM0 0l4 2-4 18z" fill="#f3f5e8"/><path d="M-14 0h28" fill="none"/></g></svg>';
+  const active = covered(topic),
+    picks = active.slice(0, 3).map((j) => docs(topic, j)[0]);
+  const topics = Object.keys(topicInfo),
+    index = topics.indexOf(topic);
+  const neighbor = (step) =>
+    topics[(index + step + topics.length) % topics.length];
+  const neighborButton = (step, label) =>
+    `<button class="reel-neighbor" data-topic="${neighbor(step)}" aria-label="${label}，${tname(neighbor(step))}"><span>${tname(neighbor(step))}</span></button>`;
+  return `${topicPills()}<section class="exhibit">${mapPanel(false)}
+    <div class="topic-reel">${neighborButton(-1, "上个专题")}<h1>${tname(topic)}</h1>${neighborButton(1, "下个专题")}</div>
+    <div class="exhibit-caption"><div class="exhibit-meta">专题 ${String(index + 1).padStart(2, "0")} / ${topics.length}<i></i>${active.length} 个法域<i></i>${docs(topic).length} 份资料</div><a class="button primary" href="#select/${topic}">${ic("compare")}比较法域</a></div>
+  </section><div class="rowhead"><div><h2>专题选读</h2><i class="en">Selected readings</i></div><button class="linkbutton" data-act="readings">全部资料（${docs(topic).length}）</button></div><div class="cards">${picks.map((r) => card(r)).join("")}</div>`;
 }
 function mapPanel(multi) {
-  return (
-    '<div class="mapframe"><div class="mapstage" id="stage"><div class="maplabel"><span class="en">Thematic Map</span><strong>' +
-    tname(topic) +
-    '</strong></div><svg id="map" class="world" aria-label="世界法域专题地图"></svg>' +
-    makeCompass() +
-    '<div class="scale" aria-hidden="true">EQUAL EARTH<i></i></div><div class="maptools"><div><button data-act="zoomIn" aria-label="放大地图">' +
-    ic("plus") +
-    '</button><button data-act="zoomOut" aria-label="缩小地图">' +
-    ic("minus") +
-    '</button></div><button data-act="resetMap" aria-label="恢复全球视图">' +
-    ic("target") +
-    '</button></div><div id="tip" class="tip" hidden></div></div><div class="mapbottom"><span class="legend"><i class="swatch"></i>' +
-    covered(topic).length +
-    ' 个收录法域<i class="swatch pale"></i><span class="offlabel">暂无资料</span></span><button class="linkbutton" data-act="' +
-    (multi ? "toCards" : "jurList") +
-    '">' +
-    ic("list") +
-    "法域列表</button></div></div>"
-  );
-}
-const markerOffsets = {
-  us: [-18, 24],
-  ca: [4, -18],
-  cn: [-10, -24],
-  jp: [30, 9],
-  kr: [-22, 21],
-  sg: [15, 19],
-  au: [-4, 17],
-  gb: [-36, -20],
-  eu: [18, 24],
-  fr: [-30, 20],
-  de: [29, -14],
-};
-function marker(j) {
-  const p = geo.points[j];
-  if (!p) return "";
-  const mapScale = $("#map").getScreenCTM()?.a || 1;
-  const labelScale = Math.max(1, Math.min(3.3, 1 / mapScale));
-  const compact = mapScale < 0.65;
-  const compactOffsets = {
-    gb: [-34, -17],
-    eu: [6, 24],
-    jp: [10, -19],
-    cn: [-21, 18],
-    de: [27, -13],
-    fr: [-28, 15],
-  };
-  let [dx, dy] = (compact && compactOffsets[j]) || markerOffsets[j];
-  dx *= labelScale;
-  dy *= labelScale;
-  const [x, y] = p,
-    sel = page === "select" && selected.includes(j);
-  return (
-    '<g class="marker ' +
-    (sel ? "selected" : "") +
-    '" tabindex="0" role="button" aria-label="' +
-    jname(j) +
-    "，" +
-    docs(topic, j).length +
-    ' 份资料" data-jur="' +
-    j +
-    '"><path d="M' +
-    x +
-    " " +
-    y +
-    "l" +
-    dx +
-    " " +
-    dy +
-    '" fill="none" stroke="#71856f" stroke-width="1"/><circle cx="' +
-    x +
-    '" cy="' +
-    y +
-    '" r="7" fill="#345b4330"/><circle cx="' +
-    x +
-    '" cy="' +
-    y +
-    '" r="3.3" stroke="#f8faee" stroke-width="1.6" fill="#345a41"/><g transform="translate(' +
-    (x + dx) +
-    " " +
-    (y + dy) +
-    ") scale(" +
-    labelScale +
-    ')"><rect class="balloon" x="-20" y="-10" width="40" height="20" rx="3"/><text text-anchor="middle" y="4">' +
-    jname(j) +
-    "</text></g></g>"
-  );
-}
-function bindMap() {
-  const svg = $("#map");
-  if (!svg || !geo) return;
-  const active = covered(topic),
-    w = geo.width,
-    h = geo.height;
-  svg.setAttribute("viewBox", "0 -6 " + w + " " + (h + 12));
-  const eu = geo.euMembers || [];
-  const lands = geo.countries
-    .map((c) => {
-      let key = active.includes(c.id)
-        ? c.id
-        : active.includes("eu") && eu.includes(c.id)
-          ? "eu"
-          : "";
-      return (
-        '<path d="' +
-        c.path +
-        '" class="land ' +
-        (key ? "active" : "") +
-        " " +
-        (page === "select" && selected.includes(key) ? "selected" : "") +
-        '" ' +
-        (key ? 'data-jur="' + key + '"' : "") +
-        "/>"
-      );
-    })
-    .join("");
-  const lines =
-    page === "select"
-      ? selected
-          .slice(1)
-          .map((j, i) => {
-            const a = geo.points[selected[i]],
-              b = geo.points[j];
-            if (!a || !b) return "";
-            return (
-              '<path d="M' +
-              a.join(" ") +
-              " Q" +
-              (a[0] + b[0]) / 2 +
-              " " +
-              (Math.min(a[1], b[1]) - 48) +
-              " " +
-              b.join(" ") +
-              '" fill="none" stroke="#6a7852" stroke-dasharray="4 3" stroke-width="1.7"/>'
-            );
-          })
-          .join("")
-      : "";
-  svg.innerHTML =
-    '<g id="maplayer"><path class="grid" d="' +
-    geo.grid +
-    '"/>' +
-    lands +
-    '<g aria-hidden="true" class="ocean"><text x="' +
-    0.075 * w +
-    '" y="' +
-    0.64 * h +
-    '">Pacific Ocean</text><text x="' +
-    0.432 * w +
-    '" y="' +
-    0.69 * h +
-    '">Atlantic Ocean</text><text x="' +
-    0.625 * w +
-    '" y="' +
-    0.81 * h +
-    '">Indian Ocean</text></g>' +
-    lines +
-    active.map(marker).join("") +
-    "</g>";
-  applyZoom(false);
-  const tip = $("#tip"),
-    stage = $("#stage");
-  function tooltip(e) {
-    if (drag) return;
-    const target = e.target.closest("[data-jur]");
-    if (!target) {
-      tip.hidden = true;
-      return;
-    }
-    const j = target.dataset.jur;
-    const rect = stage.getBoundingClientRect();
-    tip.textContent = jname(j) + " · " + docs(topic, j).length + " 份资料";
-    tip.hidden = false;
-    tip.style.left =
-      Math.max(
-        4,
-        Math.min(e.clientX - rect.left + 10, rect.width - tip.offsetWidth - 5),
-      ) + "px";
-    tip.style.top =
-      Math.max(3, Math.min(e.clientY - rect.top - 32, rect.height - 35)) + "px";
-  }
-  svg.onpointermove = (e) => {
-    if (!drag) {
-      tooltip(e);
-      return;
-    }
-    const scale = svg.getScreenCTM().a;
-    const dx = (e.clientX - drag.x) / scale,
-      dy = (e.clientY - drag.y) / scale;
-    if (Math.abs(dx) + Math.abs(dy) > 4) {
-      drag.moved = true;
-      svg.setPointerCapture(e.pointerId);
-    }
-    pan = [drag.p[0] + dx, drag.p[1] + dy];
-    applyZoom(false);
-  };
-  svg.onpointerleave = () => (tip.hidden = true);
-  svg.onpointerdown = (e) => {
-    if (zoom > 1) {
-      drag = { x: e.clientX, y: e.clientY, p: pan.slice(), moved: false };
-      tip.hidden = true;
-    }
-  };
-  const stopDrag = () => {
-    if (drag?.moved) svg.dataset.blockclick = "1";
-    drag = null;
-    setTimeout(() => delete svg.dataset.blockclick, 0);
-  };
-  svg.onpointerup = stopDrag;
-  svg.onpointercancel = stopDrag;
-  svg.onkeydown = (e) => {
-    if (["Enter", " "].includes(e.key) && e.target.dataset.jur) {
-      e.preventDefault();
-      pickJur(e.target.dataset.jur);
-    }
-  };
-}
-function applyZoom(animate) {
-  const layer = $("#maplayer");
-  if (!layer) return;
-  const { width: w, height: h } = geo;
-  pan = [
-    Math.max((-w * (zoom - 1)) / 2, Math.min((w * (zoom - 1)) / 2, pan[0])),
-    Math.max((-h * (zoom - 1)) / 2, Math.min((h * (zoom - 1)) / 2, pan[1])),
-  ];
-  layer.style.transition = animate ? "transform .24s ease" : "";
-  layer.style.transform =
-    "translate(" +
-    ((w / 2) * (1 - zoom) + pan[0]) +
-    "px," +
-    ((h / 2) * (1 - zoom) + pan[1]) +
-    "px) scale(" +
-    zoom +
-    ")";
-  $("#stage").classList.toggle("zoomed", zoom > 1);
-  $('[data-act="zoomIn"]').disabled = zoom >= 4;
-  $('[data-act="zoomOut"]').disabled = zoom <= 1;
+  const keys = covered(topic);
+  return `<div class="mapframe"><div class="scene-heading"><span class="scene-id"><i class="fiducial" aria-hidden="true"></i>世界法域 <b>/</b> WORLD MAP</span><span class="gesture">${ic("globe")} 拖动旋转 <b>·</b> 点击${multi ? "选择" : "阅读"}</span></div><div id="relief-view" class="relief-view" tabindex="0" role="group" aria-label="可拖动旋转的立体法域地图，方向键调整视角，加减键缩放，Home 键复位"><canvas aria-hidden="true"></canvas>${keys.map((j) => `<button class="marker ${multi && selected.includes(j) ? "chosen" : ""}" data-jur="${j}" aria-label="${jname(j)}，${docs(topic, j).length} 份资料"><span class="pin-core"></span><span class="tag">${jurisdictions[j][0]}</span></button>`).join("")}</div><div class="scene-controls"><div class="zoom-controls"><button data-act="zoomIn" aria-label="放大地图">${ic("plus")}</button><button data-act="zoomOut" aria-label="缩小地图">${ic("minus")}</button><button data-act="resetMap" aria-label="恢复默认视角">${ic("target")}</button></div><div class="scene-legend"><i></i>有专题资料</div><button class="linkbutton" data-act="${multi ? "toCards" : "jurList"}">${ic("list")}法域列表</button></div></div>`;
 }
 function pickJur(j) {
-  if (page === "select") {
-    toggleSelection(j);
-    return;
-  }
-  if (
-    $("#maplayer") &&
-    geo.points[j] &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    !modal.open
-  ) {
-    zoom = Math.max(1.7, zoom);
-    pan = [
-      (geo.width / 2 - geo.points[j][0]) * zoom,
-      (geo.height / 2 - geo.points[j][1]) * zoom,
-    ];
-    applyZoom(true);
-    clearTimeout(focusTimer);
-    focusTimer = setTimeout(() => navigate(profile(topic, j)), 220);
-  } else navigate(profile(topic, j));
+  if (page === "select") toggleSelection(j);
+  else navigate(profile(topic, j));
 }
 function jurPage() {
   const rs = docs(topic, jur),
@@ -703,9 +398,7 @@ function toggleSelection(j) {
     return;
   }
   history.replaceState(null, "", selHash());
-  const y = window.scrollY;
   paint();
-  window.scrollTo(0, y);
 }
 function selectPage() {
   let active = covered(topic);
@@ -717,12 +410,16 @@ function selectPage() {
     mapPanel(true) +
     '<div class="rowhead" id="cards"><h2>可选法域</h2><span class="sub">' +
     active.length +
-    ' 个</span></div><div class="choose">' +
+    ' 个</span></div><div class="choose" data-dots="jur-selection">' +
     active
       .map(
         (j) =>
           '<button class="' +
-          (selected.includes(j) ? "on" : "") +
+          (selected.at(-1) === j
+            ? "on recent"
+            : selected.includes(j)
+              ? "on"
+              : "") +
           '" aria-pressed="' +
           selected.includes(j) +
           '" data-choose="' +
@@ -732,7 +429,6 @@ function selectPage() {
           "<small>" +
           jurisdictions[j][1] +
           "</small></span>" +
-          ic(selected.includes(j) ? "check" : "plus") +
           "</button>",
       )
       .join("") +
@@ -1013,6 +709,7 @@ function openModal(title, content) {
     "</button></div>" +
     content;
   if (!modal.open) modal.showModal();
+  syncDots();
 }
 function searchResults(q) {
   q = q.trim().toLowerCase();
@@ -1076,7 +773,7 @@ function handleAction(a) {
                 '" data-topic="' +
                 k +
                 '">' +
-                ic(v[1]) +
+                "" +
                 v[0] +
                 "</button>",
             )
@@ -1141,17 +838,13 @@ function handleAction(a) {
       modal.close();
       break;
     case "zoomIn":
-      zoom = Math.min(4, zoom + 0.5);
-      applyZoom(true);
+      relief.zoomBy(0.25);
       break;
     case "zoomOut":
-      zoom = Math.max(1, zoom - 0.5);
-      applyZoom(true);
+      relief.zoomBy(-0.25);
       break;
     case "resetMap":
-      zoom = 1;
-      pan = [0, 0];
-      applyZoom(true);
+      relief.reset();
       break;
     case "toCards":
       $("#cards").scrollIntoView();
@@ -1201,7 +894,7 @@ document.addEventListener("click", (e) => {
     modal.open && modal.close();
     navigate("#" + (page === "select" ? "select" : "atlas") + "/" + d.topic);
   } else if (d.pick) pickJur(d.pick);
-  else if (d.jur && !$("#map")?.dataset.blockclick) pickJur(d.jur);
+  else if (d.jur) pickJur(d.jur);
   else if (d.choose) toggleSelection(d.choose);
   else if (d.kind) {
     kind = d.kind;
@@ -1223,10 +916,63 @@ document.addEventListener("click", (e) => {
   )
     modal.close();
 });
+// Record local offsets so shared dots glide across a group even when the
+// document fragment is replaced by a route or filter change.
+const previousDots = new Map();
+function syncDots() {
+  const groups = document.querySelectorAll(
+    "[data-dots],.tabs,.topicgrid:has([data-topic]),.buttons:has([data-issue])",
+  );
+  for (const group of groups) {
+    const key =
+      group.dataset.dots ||
+      Object.keys(group.querySelector("button")?.dataset || {})[0];
+    if (!key) continue;
+    group.classList.add("dot-group");
+    const active = group.querySelector(".recent") || group.querySelector(".on");
+    if (!active) continue;
+    for (const el of group.querySelectorAll("button,a")) {
+      if (el.tagName === "BUTTON")
+        el.setAttribute("aria-pressed", String(el.classList.contains("on")));
+      else if (el === active) el.setAttribute("aria-current", "page");
+    }
+    let dot = group.querySelector(":scope > .travel-dot");
+    if (!dot) {
+      dot = document.createElement("i");
+      dot.className = "travel-dot";
+      dot.setAttribute("aria-hidden", "true");
+      group.append(dot);
+    }
+    const g = group.getBoundingClientRect(),
+      r = active.getBoundingClientRect();
+    const x = r.left - g.left + group.scrollLeft + 3,
+      y =
+        r.top -
+        g.top +
+        group.scrollTop +
+        (group.classList.contains("choose") ? 14 : r.height / 2 - 3);
+    dot.style.transform = `translate(${x}px,${y}px)`;
+    const last = previousDots.get(key);
+    if (
+      last &&
+      (last.x !== x || last.y !== y) &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      dot.animate(
+        [
+          { transform: `translate(${last.x}px,${last.y}px)` },
+          { transform: dot.style.transform },
+        ],
+        { duration: 260, easing: "cubic-bezier(.2,.75,.2,1)" },
+      );
+    }
+    previousDots.set(key, { x, y });
+  }
+}
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(bindMap, 100);
+  resizeTimer = setTimeout(syncDots, 90);
 });
 window.addEventListener("hashchange", renderRoute);
-renderRoute();
+window.addEventListener("DOMContentLoaded", renderRoute, { once: true });

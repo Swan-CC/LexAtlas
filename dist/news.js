@@ -84,6 +84,7 @@ window.LexNews = (() => {
     observer = null,
     reveals = null,
     timer = 0,
+    records = [],
     items = [],
     keys = [],
     jur = "",
@@ -125,14 +126,24 @@ window.LexNews = (() => {
   function updateDay() {
     clearTimeout(timer);
     const today = dayFormatter.format(new Date());
-    $("#today-count").textContent = items.filter(
-      (r) => r.collectedOn === today,
-    ).length;
+    const picker = $("#today-stamp");
+    const days = Number(picker.value);
+    const start = dayFormatter.format(Date.parse(today + "T00:00:00+08:00") - (days - 1) * 86400000);
+    items = days ? records.filter(r => r.collectedOn >= start && r.collectedOn <= today) : records;
+    keys = [...new Set(items.map(r => r.jur))].sort((a, b) =>
+      countryName(a).localeCompare(countryName(b), "zh-CN"),
+    );
+    if (!keys.includes(jur)) jur = "";
+    picker.options[0].textContent = "今日 · " + today.slice(5).replace("-", ".");
+    const label = days === 1 ? "今日" : days ? picker.selectedOptions[0].textContent : "全部";
+    $("#period-label").textContent = label + "收录文献";
+    $("#today-count").textContent = items.length;
     const time = $("#map-day");
     time.dateTime = today;
     time.textContent = today.replaceAll("-", ".");
-    $("#today-stamp").textContent =
-      "今日 · " + today.slice(5).replace("-", ".");
+    renderJur();
+    renderNews();
+    updateCoverage();
     timer = setTimeout(
       updateDay,
       Math.max(
@@ -140,6 +151,30 @@ window.LexNews = (() => {
         Date.parse(today + "T00:00:00+08:00") + 86400000 - Date.now() + 100,
       ),
     );
+  }
+  function updateCoverage() {
+    globe.highlight(
+      keys.flatMap((key) => (key === "eu" ? [...euMembers] : [key])),
+    );
+    $("#coverage-count").textContent = keys.length;
+    const disclosure = $("#covered-jurs");
+    $("#jur-shortcuts").replaceChildren();
+    for (const key of keys) {
+      const b = document.createElement("button");
+      const count = items.filter((record) => record.jur === key).length;
+      b.textContent = countryName(key) + " · " + count + " 篇";
+      b.onclick = () => {
+        disclosure.open = false;
+        readFeed(key, "全部");
+      };
+      $("#jur-shortcuts").append(b);
+    }
+    disclosure.onkeydown = (e) => {
+      if (e.key === "Escape" && disclosure.open) {
+        disclosure.open = false;
+        disclosure.querySelector("summary").focus();
+      }
+    };
   }
   function onVisible() {
     if (!document.hidden && globe) updateDay();
@@ -217,8 +252,8 @@ window.LexNews = (() => {
       reset.onclick = () => {
         jur = "";
         type = "全部";
-        renderJur();
-        renderNews();
+        $("#today-stamp").value = "0";
+        updateDay();
       };
       box.append(reset);
       list.replaceChildren(box);
@@ -299,10 +334,7 @@ window.LexNews = (() => {
     try {
       await ready();
       if (request !== token) return;
-      items = field.records;
-      keys = [...new Set(items.map((r) => r.jur))].sort((a, b) =>
-        countryName(a).localeCompare(countryName(b), "zh-CN"),
-      );
+      records = field.records;
       if ("IntersectionObserver" in window) {
         reveals = new IntersectionObserver(
           (entries) => {
@@ -315,8 +347,6 @@ window.LexNews = (() => {
         reveals.observe($(".notes-mast"));
       }
       renderTypes();
-      renderJur();
-      renderNews();
       globe = window.createNewsGlobe($("#news-globe"), {
         name: (code) =>
           mapJurisdiction(code) === "eu"
@@ -324,30 +354,9 @@ window.LexNews = (() => {
             : countryName(code),
         onPick: (code) => readFeed(mapJurisdiction(code), "全部"),
       });
-      globe.highlight(
-        keys.flatMap((key) => (key === "eu" ? [...euMembers] : [key])),
-      );
+      updateDay();
       const firstRegion = keys.includes("cn") ? "cn" : items[0]?.jur;
       globe.start(points[firstRegion] || [35, 22]);
-      $("#coverage-count").textContent = keys.length;
-      const disclosure = $("#covered-jurs");
-      for (const key of keys) {
-        const b = document.createElement("button");
-        const count = items.filter((record) => record.jur === key).length;
-        b.textContent = countryName(key) + " · " + count + " 篇";
-        b.onclick = () => {
-          disclosure.open = false;
-          readFeed(key, "全部");
-        };
-        $("#jur-shortcuts").append(b);
-      }
-      disclosure.onkeydown = (e) => {
-        if (e.key === "Escape" && disclosure.open) {
-          disclosure.open = false;
-          disclosure.querySelector("summary").focus();
-        }
-      };
-      updateDay();
       document.addEventListener("visibilitychange", onVisible);
       document
         .querySelectorAll("[data-feed]")
@@ -364,5 +373,6 @@ window.LexNews = (() => {
       console.error("Topic view could not load", err);
     }
   }
+  $("#today-stamp").onchange = () => { if (globe) updateDay(); };
   return { open, close };
 })();

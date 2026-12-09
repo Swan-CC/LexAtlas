@@ -168,6 +168,9 @@ html.reading-view body {
   }
 }
 .today-stamp {
+  font-family: inherit;
+  cursor: pointer;
+  color: #13150f;
   white-space: nowrap;
   border: 1px solid #13150f;
   border-radius: 100px;

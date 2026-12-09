@@ -191,13 +191,13 @@ footer {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--paper);
   pointer-events: none;
 }
 .face[hidden] {
   display: none;
 }
 .face img {
+  opacity: .88;
   position: absolute;
   inset: 0;
   width: 100%;

@@ -11,13 +11,13 @@
     <meta name="description" content="上下滚动图册，选择你想探索的法律领域。" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ink.css" />
-    <link rel="stylesheet" href="gallery.css?v=roundtrip-1" />
-    <link rel="stylesheet" href="news.css?v=roundtrip-1" />
+    <link rel="stylesheet" href="gallery.css?v=paper-2" />
+    <link rel="stylesheet" href="news.css?v=period-1" />
     <script defer src="copyright.js"></script>
     <script defer src="topics.js"></script>
     <script defer src="news-items.js"></script>
     <script defer src="practice.js"></script>
-    <script defer src="news.js"></script>
+    <script defer src="news.js?v=period-1"></script>
     <script defer src="gallery.js?v=roundtrip-1"></script>
   </head>
   <body>
@@ -98,11 +98,12 @@
             <div id="detail-fields" class="practice-links"></div>
             <select id="practice-picker" aria-label="切换业务领域"></select>
           </nav>
-          <span
-            class="today-stamp"
-            id="today-stamp"
-            aria-label="地图日期"
-          ></span>
+          <select class="today-stamp" id="today-stamp" aria-label="按北京时间筛选收录日期">
+            <option value="1">今日</option>
+            <option value="3">近三天</option>
+            <option value="7">近一周</option>
+            <option value="0">全部日期</option>
+          </select>
         </header>
         <figure class="wire-stage">
           <canvas
@@ -128,7 +129,7 @@
           </h1>
           <dl class="field-stats">
             <div>
-              <dt title="按北京时间统计本领域当日加入图册的文献">
+              <dt id="period-label" title="按北京时间统计所选期间加入图册的文献">
                 今日收录文献
               </dt>
               <dd><span id="today-count">—</span><small> 篇</small></dd>

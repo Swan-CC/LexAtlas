@@ -23,3 +23,13 @@ CREATE TABLE IF NOT EXISTS review_log (
  id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES item(id), digest TEXT NOT NULL,
  decision TEXT NOT NULL, evidence TEXT NOT NULL, reviewed_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS item_source (
+ item_id INTEGER NOT NULL REFERENCES item(id), source_id TEXT NOT NULL REFERENCES source(id),
+ PRIMARY KEY (source_id,item_id)
+);
+INSERT OR IGNORE INTO item_source SELECT id,source_id FROM item;
+CREATE TABLE IF NOT EXISTS policy_lead (
+ url TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES source(id),
+ title TEXT NOT NULL, listed_on TEXT NOT NULL, found_at TEXT NOT NULL
+);

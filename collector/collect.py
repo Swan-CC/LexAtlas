@@ -13,13 +13,13 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from httpclient import Client
-from sources import SOURCES, TOPICS, KINDS, federal_register, press_feed
+from sources import SOURCES, TOPICS, KINDS, federal_register, cellar, policy_leads
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DB = Path(os.environ.get("LEXATLAS_DB", str(ROOT / ".local" / "news.sqlite3")))
 SHANGHAI = timezone(timedelta(hours=8))
-ADAPTERS = {"fr": federal_register, "rss": press_feed}
+ADAPTERS = {"fr": federal_register, "cellar": cellar, "policy_leads": policy_leads}
 
 
 def now():
@@ -62,18 +62,20 @@ def enrichment_input(db, item_id):
     return result
 
 
-def upsert(db, source, row):
+def upsert(db, source, row, editorial_topics=None):
     spec = SOURCES[source]
     url = canonical(row["url"])
-    if urlsplit(url).hostname != urlsplit(spec.endpoint).hostname:
+    if urlsplit(url).hostname != (spec.link_host or urlsplit(spec.endpoint).hostname):
         raise ValueError("原文链接域名待核验")
     text = " ".join([row["title"], row["source_summary"], row["publisher"]])
-    topics = classify(text)
+    topics = editorial_topics if editorial_topics is not None else classify(text)
     digest = hashlib.sha256(json.dumps({k:v for k,v in row.items() if k != "url"},
                                        sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     existing = db.execute("SELECT id,digest FROM item WHERE url=?", (url,)).fetchone()
     if not existing and not topics:
         return (0, 0)
+    if existing:
+        db.execute("INSERT OR IGNORE INTO item_source VALUES(?,?)", (existing["id"],source))
     if existing and existing["digest"] == digest:
         return (0, 0)
     if db.execute("SELECT 1 FROM item WHERE digest=?", (digest,)).fetchone():
@@ -89,6 +91,7 @@ def upsert(db, source, row):
          row["identifier"],row["source_summary"],row["official_pdf"],suggest_kind(row),
          row["status"],row["effective"],now()))
     item_id = db.execute("SELECT id FROM item WHERE url=?", (url,)).fetchone()[0]
+    db.execute("INSERT OR IGNORE INTO item_source VALUES(?,?)", (item_id,source))
     set_topics(db,item_id,topics)
     return (int(not existing), int(bool(existing)))
 
@@ -113,6 +116,13 @@ def harvest(db, key, today):
             with db:
                 for record in ADAPTERS[source.mode](client,source,start,today):
                     scanned += 1
+                    if source.mode == "policy_leads":
+                        if start <= date.fromisoformat(record["listed_on"]) <= today:
+                            cursor = db.execute("""INSERT OR IGNORE INTO policy_lead
+                                (url,source_id,title,listed_on,found_at) VALUES(?,?,?,?,?)""",
+                                (canonical(record["url"]), key, record["title"], record["listed_on"], now()))
+                            added += cursor.rowcount
+                        continue
                     if start <= date.fromisoformat(record["published"][:10]) <= today:
                         a,u = upsert(db,key,record)
                         added += a
@@ -151,6 +161,29 @@ def review(db, data):
                (data["title_zh"],data["summary_zh"],data["key_points"],data["kind"],now(),item["id"]))
 
 
+def review_policy_lead(db, data):
+    lead = db.execute("SELECT * FROM policy_lead WHERE url=?", (canonical(data["lead_url"]),)).fetchone()
+    if not lead:
+        raise ValueError("数据库中没有这条转载线索")
+    original = canonical(data["original_url"])
+    published = date.fromisoformat(data["published"])
+    if published > datetime.now(SHANGHAI).date() or data["publisher"] not in ("国务院","国务院办公厅"):
+        raise ValueError("请核对首发日期和发文机关")
+    if db.execute("SELECT 1 FROM item WHERE url=?", (original,)).fetchone():
+        raise ValueError("原件已入库，请使用常规审核命令")
+    if data.get("review") != "approved" or not data["original_title"].strip():
+        raise ValueError("需要已核对的原件和中文审稿")
+    row = dict(title=data["original_title"],url=original,published=published.isoformat(),
+               publisher=data["publisher"],identifier=data.get("identifier"),source_summary="",
+               official_pdf=None,status=None,effective=None)
+    upsert(db,lead["source_id"],row,editorial_topics=data["topics"])
+    item = db.execute("SELECT id,digest FROM item WHERE url=?", (original,)).fetchone()
+    if not item:
+        raise ValueError("已有同内容记录，请复核原件")
+    review(db,dict(data,id=item["id"],digest=item["digest"],
+                   evidence=original+" | "+lead["url"]+" | "+data["evidence"]))
+
+
 def export(db):
     records = []
     for row in db.execute("SELECT * FROM item WHERE review='approved' ORDER BY published DESC,url"):
@@ -175,6 +208,8 @@ def main():
     sub.add_parser("collect").add_argument("--source", choices=SOURCES)
     sub.add_parser("report")
     sub.add_parser("pending")
+    sub.add_parser("leads")
+    sub.add_parser("review-lead").add_argument("file",type=Path)
     sub.add_parser("show").add_argument("id",type=int)
     sub.add_parser("review").add_argument("file",type=Path)
     sub.add_parser("export")
@@ -196,15 +231,22 @@ def main():
             export(db)
         elif args.command=="show":
             print(json.dumps(enrichment_input(db,args.id),ensure_ascii=False,indent=2))
+        elif args.command=="leads":
+            for row in db.execute("SELECT * FROM policy_lead ORDER BY listed_on DESC,url"):
+                print(json.dumps(dict(row),ensure_ascii=False))
         elif args.command=="pending":
             for row in db.execute("SELECT id,published,publisher,title FROM item WHERE review='pending' ORDER BY published DESC,id"):
                 print(json.dumps(dict(row),ensure_ascii=False))
         elif args.command=="report":
             for row in db.execute("""SELECT s.id,r.finished,r.status,r.scanned,r.added,r.updated,
-                (SELECT count(*) FROM item WHERE source_id=s.id) total,r.reason FROM source s LEFT JOIN run r
+                (SELECT count(*) FROM item_source WHERE source_id=s.id) total,
+                (SELECT count(*) FROM policy_lead WHERE source_id=s.id) leads,r.reason FROM source s LEFT JOIN run r
                 ON r.id=(SELECT max(id) FROM run WHERE source_id=s.id) ORDER BY s.id"""):
                 print(json.dumps(dict(row),ensure_ascii=False))
         else:
+            if args.command=="review-lead":
+                with db:
+                    review_policy_lead(db,json.loads(args.file.read_text()))
             if args.command=="review":
                 with db:
                     review(db,json.loads(args.file.read_text()))

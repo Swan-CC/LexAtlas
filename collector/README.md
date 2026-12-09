@@ -62,3 +62,16 @@ launchctl kickstart gui/$(id -u)/org.lexatlas.public-news
 | [EUR-Lex 订阅说明](https://eur-lex.europa.eu/content/help/search/predefined-rss.html) | 当前环境返回访问验证，robots 为 HTTP 202，没有取得可验证的实时 feed。暂缓，不推测入口。 |
 
 暂缓来源每轮记录原因，不重复请求受限内容。其他国家及机构尚未启用。正式公开的核验样例是[美国政府出版局正式刊本 2026-24792](https://www.govinfo.gov/content/pkg/FR-2026-12-07/html/2026-24792.htm)。
+
+## 免费替代入口复测（2026-12-09，替代上表的当前状态）
+
+| 目标 | 当前入口和边界 | 首轮 11 月 10 日至 12 月 9 日实测 |
+| --- | --- | --- |
+| SEC | [联邦公报 SEC 机构专栏](https://www.federalregister.gov/agencies/securities-and-exchange-commission)，通过官方 API 的机构过滤参数获取公报材料，未包含官网全部新闻稿。 | 读取 225，匹配 225，均与现有公报库重合。 |
+| FTC | [联邦公报 FTC 机构专栏](https://www.federalregister.gov/agencies/federal-trade-commission)。另测 FTC 官方竞争新闻稿 RSS 返回 404。 | 读取 5，匹配 1，与现有公报库重合。 |
+| EUR-Lex | [欧盟出版局 CELLAR](https://op.europa.eu/en/web/cellar/cellar-data/metadata/knowledge-graph) 支持开发者自动访问。依照[逐件公报查询说明](https://op.europa.eu/en/web/cellar/the-official-journal-act-by-act)，取正式刊登日期、英文题名、CELEX，按周分页。仅采带文号与英文题名的公报记录。按[内容再利用说明](https://eur-lex.europa.eu/content/help/data-reuse/reuse-contents-eurlex-details.html)归属标注，仅公开元数据和经核对的自撰摘要。 | 读取 879，新增 98。增量复查读取 102，新增 0。 |
+| 国务院政策文件库 | [国防科工局政策法规 RSS](https://www.sastind.gov.cn/n10118180/index.html) 是部分国务院文件的转载线索，取题名以国务院起首的条目。RSS 时间是本站登载时间，只入 policy_lead 待核原件。[工信部文件发布 RSS](https://www.miit.gov.cn/RRSdy/index.html) 测得旧文件，未采用。 | 解析 50 个 RSS 条目，其中国务院题名 4 条，窗口内 0 条。 |
+| 中国网信网 | [部门规章栏目](https://www.cac.gov.cn/wxzw/zcfg/bmgz/A09370303index_1.htm)及[国务院政策文件库的部门检索](https://sousuo.www.gov.cn/zcwjk/policyDocumentLibrary)可供人工核对。尚未验证可持续匿名采集网信办文件的官方入口和使用条件。 | 暂缓。 |
+| 最高人民法院 | [国家法律法规数据库](https://flk.npc.gov.cn/)可查司法解释；[该库 robots](https://flk.npc.gov.cn/robots.txt)明确禁止自动获取。[最高人民法院公报](https://gongbao.court.gov.cn/)的 robots 请求在本机发生重定向循环。 | 暂缓。 |
+
+item_source 保存同一资讯与多个采集渠道的关联。report 的 total 包含经该入口取得的已有记录，added 仅计新增。国务院线索单独计入 leads，不进入公开导出。用 `python3 collector/collect.py leads` 查看。找到中国政府网首发原文后，在常规审核 JSON 上补充 lead_url、original_url、original_title、published（首次公开日期，YYYY-MM-DD）、publisher（国务院或国务院办公厅），以及可选 identifier（文号）；执行 `python3 collector/collect.py review-lead review.json`。线索未核实时留在后台。

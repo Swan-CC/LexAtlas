@@ -24,9 +24,13 @@ class Client:
         try:
             rules = self.fetch(url).decode("utf-8-sig")
         except HTTPError as err:
-            if err.code != 404:
+            if err.code == 404:
+                rules = ""
+            elif (err.code in (301, 308) and self.origin == "publications.europa.eu"
+                  and err.headers.get("Location") == "https://op.europa.eu/robots.txt"):
+                rules = self.fetch("https://op.europa.eu/robots.txt").decode("utf-8-sig")
+            else:
                 raise
-            rules = ""
         if rules.lstrip().startswith("<"):
             raise ValueError("robots.txt 返回 HTML，无法确认规则")
         # robotparser does not implement wildcard path expressions. Block those

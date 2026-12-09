@@ -67,7 +67,7 @@ window.lexPractices = (() => {
       cover: "company",
       light: false,
       topics: ["company", "competition"],
-      recordIds: [],
+      recordIds: ["cn-spc-bankruptcy-20261202"],
     },
     {
       id: "capital",
@@ -79,7 +79,7 @@ window.lexPractices = (() => {
       cover: "finance",
       light: true,
       topics: [],
-      recordIds: ["eu-prospectus"],
+      recordIds: ["eu-prospectus", "us-dtc-2026-013"],
     },
     {
       id: "disputes",
@@ -91,7 +91,7 @@ window.lexPractices = (() => {
       cover: "civil",
       light: false,
       topics: ["civil"],
-      recordIds: ["gb-arbitration"],
+      recordIds: ["gb-arbitration", "cn-spc-bankruptcy-20261202"],
     },
     {
       id: "investment",
@@ -115,7 +115,7 @@ window.lexPractices = (() => {
       cover: "climate",
       light: false,
       topics: ["intl"],
-      recordIds: ["eu-trade-measures"],
+      recordIds: ["eu-trade-measures", "gb-sanctions-correction-20261207", "gb-ch-fta-ip-20261207", "gb-ch-fta-competition-20261207"],
     },
     {
       id: "ai",
@@ -151,7 +151,7 @@ window.lexPractices = (() => {
       cover: "copyright",
       light: true,
       topics: ["copyright"],
-      recordIds: [],
+      recordIds: ["gb-ch-fta-ip-20261207"],
     },
     {
       id: "competition",
@@ -163,7 +163,7 @@ window.lexPractices = (() => {
       cover: "competition",
       light: true,
       topics: ["competition"],
-      recordIds: [],
+      recordIds: ["gb-ch-fta-competition-20261207"],
     },
     {
       id: "compliance",
@@ -187,7 +187,7 @@ window.lexPractices = (() => {
       cover: "platform",
       light: false,
       topics: ["finance"],
-      recordIds: [],
+      recordIds: ["gb-hmt-athena-20261207"],
     },
     {
       id: "labor",

@@ -126,7 +126,7 @@
       }
     }
     tiltedFace.firstElementChild.style.transform =
-      `perspective(800px) rotateX(${pitch.value}deg) rotateY(${yaw.value}deg) scale(${1 + 0.05 * lift.value})`;
+      `perspective(max(800px, 170cqw)) rotateX(${pitch.value}deg) rotateY(${yaw.value}deg) scale(${1 + 0.05 * lift.value})`;
     tiltFrame = moving ? requestAnimationFrame(animateTilt) : 0;
     if (!moving && !lift.target) clearTilt();
   }
@@ -532,7 +532,7 @@
     entryVeil.remove();
     entryVeil = null;
   }
-  async function enterField(i) {
+  function enterField(i) {
     if (entryVeil) return;
     const id = fields[i].id;
     cancelAnimationFrame(animation);
@@ -541,6 +541,9 @@
     history.replaceState(null, "", "#field/" + id);
     const destination = "#detail/" + id;
     history.pushState(null, "", destination);
+    transitionToRoute(destination);
+  }
+  async function transitionToRoute(destination) {
     if (reduced.matches || !Element.prototype.animate) {
       route();
       return;
@@ -613,7 +616,10 @@
   }
   window.addEventListener("hashchange", () => {
     clearEntryVeil();
-    route();
+    const [page, id] = location.hash.slice(1).split("/");
+    const nextIsDetail = page === "detail" && indexOf(id) >= 0;
+    if (nextIsDetail !== gallery.hidden) transitionToRoute(location.hash);
+    else route();
   });
   function toast(text) {
     clearTimeout(toastTimer);

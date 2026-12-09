@@ -684,13 +684,22 @@ dialog {
     gap: 8px;
   }
 }
-@media (min-width: 651px) and (max-height: 570px) {
+@media (hover: hover) and (pointer: fine) {
+  /* Keep the tilted top corners below the field navigation. */
+  .face {
+    width: calc(var(--cover-w) * .90);
+    height: calc(var(--cover-h) * .90);
+    top: calc(var(--axis-y) + var(--cover-h) * .038);
+  }
   .field-strip {
-    top: calc(var(--axis-y) - var(--cover-h) / 2 + 4px);
-    transform: translate(-50%, 0);
-    background: var(--bg);
-    width: max-content;
-    max-width: var(--cover-w);
+    top: calc(var(--axis-y) - var(--cover-h) / 2 - 8px);
+  }
+}
+@media (min-width: 651px) and (max-height: 570px) {
+  .gallery {
+    --axis-y: 47%;
+    --cover-w: min(54.1vw, 85vh);
+    --cover-h: min(33.8125vw, 53.125vh);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -276,7 +276,7 @@ html.reading-view body {
   transform: translateY(3px);
 }
 .wine-notes {
-  padding: clamp(58px, 9vw, 156px) 5.2vw clamp(28px, 5vw, 90px);
+  padding: clamp(20px, 2vw, 36px) 5.2vw clamp(28px, 5vw, 90px);
   scroll-margin-top: 0;
   min-height: 100vh;
 }
@@ -493,7 +493,7 @@ html.reading-view body {
     margin: 0;
   }
   .wine-notes {
-    padding: 54px 5vw 35px;
+    padding: 18px 5vw 35px;
   }
   .notes-mast {
     display: block;

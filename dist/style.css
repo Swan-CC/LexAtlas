@@ -6,11 +6,11 @@
   --line: #cececa;
   --accent: #ed9656;
   --sans:
-    Geist, Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue",
-    "PingFang SC", "Microsoft YaHei", sans-serif;
+    var(--zh), Geist, Inter, -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
   --mono:
-    "Geist Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo,
-    monospace;
+    var(--zh), "Geist Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular,
+    Menlo, monospace;
 }
 * {
   box-sizing: border-box;

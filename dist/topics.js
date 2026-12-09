@@ -6,6 +6,7 @@ window.topicRecords = [
     kind: "法规",
     title: "人工智能法案如何区分系统风险",
     date: "2024-06-13",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=OJ%3AL_202401689",
     summary:
@@ -26,8 +27,9 @@ window.topicRecords = [
     kind: "官方指引",
     title: "日本整合面向企业的人工智能指南",
     date: "2024-04-19",
+    collectedOn: "2026-12-08",
     publisher: "日本经济产业省、总务省",
-    url: "https://www.meti.go.jp/english/press/2024/0419_002.html",
+    url: "https://www.soumu.go.jp/main_content/000943087.pdf",
     summary:
       "两部门公布《AI 事业者指南》1.0，将原先分散在研发、应用与治理文件中的原则整合到同一份指南。",
     body: [
@@ -46,6 +48,7 @@ window.topicRecords = [
     kind: "法规",
     title: "面向境内公众的生成式 AI 服务规则",
     date: "2023-07-13",
+    collectedOn: "2026-12-08",
     publisher: "国家网信办等七部门",
     url: "https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm",
     summary:
@@ -66,6 +69,7 @@ window.topicRecords = [
     kind: "官方指引",
     title: "NIST 发布人工智能风险管理框架 1.0",
     date: "2023-01-26",
+    collectedOn: "2026-12-08",
     publisher: "美国国家标准与技术研究院",
     url: "https://www.nist.gov/news-events/news/2023/01/nist-risk-management-framework-aims-improve-trustworthiness-artificial",
     summary:
@@ -86,6 +90,7 @@ window.topicRecords = [
     kind: "法规",
     title: "个人如何对自动化决定提出异议",
     date: "2021-08-20",
+    collectedOn: "2026-12-08",
     publisher: "全国人大常委会",
     url: "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
     summary:
@@ -106,6 +111,7 @@ window.topicRecords = [
     kind: "监管动态",
     title: "韩国细化个人对自动化决定的权利",
     date: "2024-03-06",
+    collectedOn: "2026-12-08",
     publisher: "韩国个人信息保护委员会",
     url: "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=9969",
     summary: "委员会在实施说明中区分了请求解释、请求复核和拒绝决定的条件。",
@@ -125,6 +131,7 @@ window.topicRecords = [
     kind: "法规",
     title: "数字服务法中的内容处置申诉",
     date: "2022-10-19",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://eur-lex.europa.eu/eli/reg/2022/2065",
     summary: "《数字服务法》为平台处置内容或账户的特定决定设置内部申诉机制。",
@@ -144,6 +151,7 @@ window.topicRecords = [
     kind: "立法说明",
     title: "在线安全法怎样处理用户举报与投诉",
     date: "2023-10-26",
+    collectedOn: "2026-12-08",
     publisher: "英国议会立法资料库",
     url: "https://www.legislation.gov.uk/ukpga/2023/50/pdfs/ukpgaen_20230050_en.pdf#page=15",
     summary:
@@ -164,6 +172,7 @@ window.topicRecords = [
     kind: "法规",
     title: "欧盟如何审查具有共同体规模的企业集中",
     date: "2004-01-20",
+    collectedOn: "2026-12-08",
     publisher: "欧盟理事会",
     url: "https://eur-lex.europa.eu/eli/reg/2004/139/oj/eng",
     summary: "《企业集中控制条例》以集中是否显著妨碍有效竞争为核心审查标准。",
@@ -183,6 +192,7 @@ window.topicRecords = [
     kind: "官方指引",
     title: "美国竞争机关公布 2023 年合并指南",
     date: "2023-12-18",
+    collectedOn: "2026-12-08",
     publisher: "美国联邦贸易委员会、司法部",
     url: "https://www.ftc.gov/news-events/news/press-releases/2023/12/federal-trade-commission-justice-department-release-2023-merger-guidelines",
     summary: "两家执法机关解释其评估合并竞争影响时采用的分析框架。",
@@ -202,6 +212,7 @@ window.topicRecords = [
     kind: "监管动态",
     title: "英国公司注册处启用登记审查新权限",
     date: "2024-03-04",
+    collectedOn: "2026-12-08",
     publisher: "英国公司注册处、商业贸易部",
     url: "https://www.gov.uk/government/news/companies-house-begins-phased-roll-out-of-new-powers-to-tackle-fraud",
     summary:
@@ -222,6 +233,7 @@ window.topicRecords = [
     kind: "官方指引",
     title: "新加坡公司如何登记代名董事",
     date: "2017-03-31",
+    collectedOn: "2026-12-08",
     publisher: "新加坡会计与企业管制局",
     url: "https://www.acra.gov.sg/manage/companies/legal-requirements-common-offences/maintaining-local-companys-information-registers/rond-rons/setting-up-maintaining/",
     summary:
@@ -242,6 +254,7 @@ window.topicRecords = [
     kind: "法规",
     title: "法国将数字内容的符合性担保写入消费者法",
     date: "2021-09-29",
+    collectedOn: "2026-12-08",
     publisher: "法国政府",
     url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044125847",
     summary:
@@ -262,6 +275,7 @@ window.topicRecords = [
     kind: "法规",
     title: "数字内容不符合合同，消费者可以主张什么",
     date: "2019-05-20",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://eur-lex.europa.eu/eli/dir/2019/770/oj",
     summary:
@@ -282,6 +296,7 @@ window.topicRecords = [
     kind: "法规",
     title: "日本立法界定未经授权的计算机访问",
     date: "1999-08-13",
+    collectedOn: "2026-12-08",
     publisher: "日本法令外国语译数据库",
     url: "https://www.japaneselawtranslation.go.jp/en/laws/download/3933/04/h11Aa001280401ja14.0_h25A28.pdf#page=1",
     summary:
@@ -302,6 +317,7 @@ window.topicRecords = [
     kind: "法规",
     title: "英国《计算机滥用法》的最初立法",
     date: "1990-06-29",
+    collectedOn: "2026-12-08",
     publisher: "英国议会",
     url: "https://www.legislation.gov.uk/ukpga/1990/18/enacted?view=extent",
     summary:
@@ -322,6 +338,7 @@ window.topicRecords = [
     kind: "立法说明",
     title: "加拿大联邦劳动标准引入排班预告",
     date: "2019-09-01",
+    collectedOn: "2026-12-08",
     publisher: "加拿大政府公报",
     url: "https://gazette.gc.ca/rp-pr/p2/2019/2019-06-12/html/si-tr31-eng.html",
     summary:
@@ -342,6 +359,7 @@ window.topicRecords = [
     kind: "法规",
     title: "透明且可预见的工作条件指令",
     date: "2019-06-20",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A32019L1152",
     summary:
@@ -362,6 +380,7 @@ window.topicRecords = [
     kind: "监管动态",
     title: "新加坡调整数字支付代币业务牌照申请",
     date: "2024-08-26",
+    collectedOn: "2026-12-08",
     publisher: "新加坡金融管理局",
     url: "https://www.mas.gov.sg/regulation/payments",
     summary:
@@ -382,6 +401,7 @@ window.topicRecords = [
     kind: "法规",
     title: "加密资产市场条例设立服务商准入规则",
     date: "2023-05-31",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng",
     summary:
@@ -402,6 +422,7 @@ window.topicRecords = [
     kind: "法规",
     title: "德国气候法中的净零目标与监测",
     date: "2024-07-15",
+    collectedOn: "2026-12-08",
     publisher: "德国联邦司法部门法令数据库",
     url: "https://www.gesetze-im-internet.de/englisch_ksg/englisch_ksg.html",
     summary:
@@ -422,6 +443,7 @@ window.topicRecords = [
     kind: "法规",
     title: "加拿大为 2050 年净零目标设立问责程序",
     date: "2021-06-29",
+    collectedOn: "2026-12-08",
     publisher: "加拿大议会",
     url: "https://laws-lois.justice.gc.ca/eng/AnnualStatutes/2021_22/page-1.html",
     summary:
@@ -442,6 +464,7 @@ window.topicRecords = [
     kind: "官方资料",
     title: "澳大利亚记录日澳经济伙伴协定实施节点",
     date: "2015-01-15",
+    collectedOn: "2026-12-08",
     publisher: "澳大利亚外交贸易部",
     url: "https://www.dfat.gov.au/trade/agreements/in-force/jaepa/fact-sheets/Pages/jaepa-fact-sheet-implementation-timeline",
     summary: "澳方时间表将协定生效和分阶段实施关税减让列为不同节点。",
@@ -461,6 +484,7 @@ window.topicRecords = [
     kind: "官方资料",
     title: "日澳经济伙伴协定联合委员会首次开会",
     date: "2015-01-15",
+    collectedOn: "2026-12-08",
     publisher: "日本外务省",
     url: "https://www.mofa.go.jp/press/release/press4e_000584.html",
     summary:

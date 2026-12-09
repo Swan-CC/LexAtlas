@@ -6,6 +6,7 @@ window.newsAdditions = [
     kind: "司法案例",
     title: "Getty 诉 Stability AI：模型权重是否构成侵权复制品？",
     date: "2025-11-04",
+    collectedOn: "2026-12-08",
     publisher: "英格兰及威尔士高等法院",
     url: "https://www.judiciary.uk/wp-content/uploads/2025/11/Getty-Images-v-Stability-AI.pdf",
     summary:
@@ -18,6 +19,7 @@ window.newsAdditions = [
     kind: "司法案例",
     title: "将机器列为唯一作者，绘画能否登记版权？",
     date: "2025-03-18",
+    collectedOn: "2026-12-08",
     publisher: "美国哥伦比亚特区巡回上诉法院",
     url: "https://media.cadc.uscourts.gov/opinions/docs/2025/03/23-5233.pdf",
     summary:
@@ -30,6 +32,7 @@ window.newsAdditions = [
     kind: "学术前沿",
     title: "公开训练数据摘要，能帮作者保留权利吗？",
     date: "2024-12-12",
+    collectedOn: "2026-12-08",
     publisher: "Journal of Intellectual Property Law & Practice",
     url: "https://academic.oup.com/jiplp/article/20/3/182/7922541",
     summary:
@@ -42,6 +45,7 @@ window.newsAdditions = [
     kind: "学术前沿",
     title: "通用 AI 模型须向谁披露哪些信息？",
     date: "2024-08-01",
+    collectedOn: "2026-12-08",
     publisher: "斯坦福大学基础模型研究中心",
     url: "https://crfm.stanford.edu/2024/08/01/eu-ai-act.html",
     summary:
@@ -54,6 +58,7 @@ window.newsAdditions = [
     kind: "学术前沿",
     title: "用受保护的图像训练模型，如何判断合理使用？",
     date: "2023-07-14",
+    collectedOn: "2026-12-08",
     publisher: "《科学》（Science）",
     url: "https://siliconflatirons.org/wp-content/uploads/2023/08/Generative-AI-Meets-Copyright_Pam-Samuelson.pdf",
     summary:

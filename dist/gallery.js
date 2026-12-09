@@ -9,137 +9,7 @@
     return;
   }
 
-  const fields = [
-    [
-      "copyright",
-      "生成式 AI 著作权",
-      "GENERATIVE AI COPYRIGHT",
-      "知识产权",
-      "Who owns the output?",
-      "Authorship and training data",
-      "#061724",
-      true,
-    ],
-    [
-      "ai",
-      "人工智能监管",
-      "AI REGULATION",
-      "人工智能",
-      "How do we govern intelligence?",
-      "Governance and accountability",
-      "#132939",
-      true,
-    ],
-    [
-      "privacy",
-      "数据与个人信息保护",
-      "DATA PRIVACY",
-      "数字权利",
-      "What does a trace reveal?",
-      "Personal information and individual rights",
-      "#e5e2d7",
-      false,
-    ],
-    [
-      "platform",
-      "数字平台治理",
-      "PLATFORM GOVERNANCE",
-      "数字经济",
-      "Who sets the rules online?",
-      "Platform duties and user remedies",
-      "#d8dfcd",
-      false,
-    ],
-    [
-      "competition",
-      "竞争法与反垄断",
-      "COMPETITION LAW",
-      "市场竞争",
-      "Where does market power begin?",
-      "Market power and merger review",
-      "#24202e",
-      true,
-    ],
-    [
-      "company",
-      "公司治理",
-      "CORPORATE GOVERNANCE",
-      "商业组织",
-      "Who holds the company to account?",
-      "Boards, control and disclosure",
-      "#ddd8ce",
-      false,
-    ],
-    [
-      "civil",
-      "民商法前沿",
-      "CIVIL & COMMERCIAL LAW",
-      "民商事关系",
-      "What makes a promise binding?",
-      "Contracts and civil remedies",
-      "#e4ddcf",
-      false,
-    ],
-    [
-      "crime",
-      "网络犯罪",
-      "CYBERCRIME",
-      "刑事法律",
-      "What remains of a digital trace?",
-      "Digital evidence and investigation",
-      "#181e27",
-      true,
-    ],
-    [
-      "labor",
-      "劳动与社会保障",
-      "LABOUR & SOCIAL SECURITY",
-      "劳动关系",
-      "How is work protected?",
-      "Work, rights and social protection",
-      "#e0dfd4",
-      false,
-    ],
-    [
-      "finance",
-      "金融科技监管",
-      "FINTECH REGULATION",
-      "金融科技",
-      "How does value move?",
-      "Digital finance and market access",
-      "#182e31",
-      true,
-    ],
-    [
-      "climate",
-      "环境与气候",
-      "CLIMATE LAW",
-      "环境保护",
-      "How do climate goals take effect?",
-      "Climate targets and implementation",
-      "#d8e2d1",
-      false,
-    ],
-    [
-      "intl",
-      "国际贸易与投资",
-      "TRADE & INVESTMENT",
-      "跨境经贸",
-      "What crosses a border?",
-      "Trade, investment and agreements",
-      "#20263c",
-      true,
-    ],
-  ].map(([id, zh, en, area, question, caption, paper, light]) => ({
-    id,
-    zh,
-    en,
-    area,
-    question,
-    caption,
-    paper,
-    light,
-  }));
+  const fields = window.lexPractices;
 
   const $ = (s) => document.querySelector(s);
   const panel = $("#panel"),
@@ -148,7 +18,8 @@
   const count = fields.length,
     cycle = (x) => ((x % count) + count) % count;
   const number = (i) => String(i + 1).padStart(2, "0");
-  const indexOf = (id) => fields.findIndex((f) => f.id === id);
+  const legacy = { crime: "compliance", platform: "ai", civil: "disputes" };
+  const indexOf = (id) => fields.findIndex((f) => f.id === (legacy[id] || id));
   const read = (key) => {
     try {
       return localStorage.getItem("lexatlas.gallery." + key);
@@ -162,12 +33,39 @@
     } catch {}
   };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // Prepare only labels that actually receive a pointer or keyboard focus.
+  const rollingLabels = ".dot-track button, .practice-links a, .index-list button, .panel-jump, .mast .brand, #jur-shortcuts button";
+  function prepareLabel(event) {
+    if (reduced.matches || (event.pointerType && event.pointerType !== "mouse")) return;
+    const control = event.target.closest(rollingLabels);
+    if (!control || control.contains(event.relatedTarget) || control.querySelector(".label-window")) return;
+    const nodes = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+    const words = [];
+    while (nodes.nextNode()) {
+      if (nodes.currentNode.textContent.trim()) words.push(nodes.currentNode);
+    }
+    if (!words.length) return;
+    if (!control.hasAttribute("aria-label"))
+      control.setAttribute("aria-label", control.textContent.trim());
+    for (const node of words) {
+      const frame = document.createElement("span");
+      frame.className = "label-window";
+      frame.setAttribute("aria-hidden", "true");
+      Array.from(node.textContent.trim()).forEach((letter, index) => {
+        const glyph = document.createElement("span");
+        glyph.className = "label-glyph";
+        glyph.textContent = letter;
+        glyph.style.setProperty("--letter-delay", Math.min(index, 12) * 22 + "ms");
+        frame.append(glyph);
+      });
+      node.replaceWith(frame);
+    }
+  }
+  document.addEventListener("pointerover", prepareLabel);
+  document.addEventListener("focusin", prepareLabel);
   const icons = {
     moon: '<path d="M20.5 13.5A8.9 8.9 0 0 1 10.5 3a9 9 0 1 0 10 10.5z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
-    muted: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>',
-    sound:
-      '<path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/>',
     close: '<path d="m5 5 14 14m0-14L5 19"/>',
   };
   const icon = (key) =>
@@ -192,9 +90,58 @@
     loopWidth = 0;
   let selected = fields.find((f) => f.id === read("selected"))?.id || "";
   let dark = read("theme") === "dark",
-    soundOn = false,
-    audio = null,
     toastTimer;
+  const practiceLinks = $("#detail-fields");
+  const practicePicker = $("#practice-picker");
+  practicePicker.onchange = () => {
+    location.replace("#detail/" + practicePicker.value);
+  };
+  const touchLayout = matchMedia("(pointer: coarse)");
+  let tiltedFace, tiltFrame = 0, lastTiltTime = 0;
+  // TiltedCard spring: stiffness 100, damping 30, mass 2.
+  const tiltAxis = () => ({ value: 0, velocity: 0, target: 0 });
+  const pitch = tiltAxis(), yaw = tiltAxis(), lift = tiltAxis();
+  function clearTilt() {
+    cancelAnimationFrame(tiltFrame);
+    tiltFrame = lastTiltTime = 0;
+    if (tiltedFace) tiltedFace.firstElementChild.style.removeProperty("transform");
+    tiltedFace = null;
+    for (const axis of [pitch, yaw, lift])
+      axis.value = axis.velocity = axis.target = 0;
+  }
+  function animateTilt(now) {
+    const dt = Math.max(0, Math.min((now - lastTiltTime) / 1000, 1 / 30));
+    lastTiltTime = now;
+    let moving = false;
+    for (const axis of [pitch, yaw, lift]) {
+      for (let i = 0; i < 4; i++) {
+        axis.velocity += (50 * (axis.target - axis.value) - 15 * axis.velocity) * dt / 4;
+        axis.value += axis.velocity * dt / 4;
+      }
+      if (Math.abs(axis.target - axis.value) + Math.abs(axis.velocity) > 0.001)
+        moving = true;
+      else {
+        axis.value = axis.target;
+        axis.velocity = 0;
+      }
+    }
+    tiltedFace.firstElementChild.style.transform =
+      `perspective(800px) rotateX(${pitch.value}deg) rotateY(${yaw.value}deg) scale(${1 + 0.05 * lift.value})`;
+    tiltFrame = moving ? requestAnimationFrame(animateTilt) : 0;
+    if (!moving && !lift.target) clearTilt();
+  }
+  function wakeTilt() {
+    if (tiltFrame) return;
+    lastTiltTime = performance.now();
+    tiltFrame = requestAnimationFrame(animateTilt);
+  }
+  function releaseTilt() {
+    if (!tiltedFace) return;
+    pitch.target = yaw.target = lift.target = 0;
+    wakeTilt();
+  }
+  reduced.addEventListener("change", clearTilt);
+  window.addEventListener("blur", clearTilt);
   const faces = [],
     labels = [],
     ticks = [];
@@ -203,22 +150,43 @@
     face.href = "#detail/" + f.id;
     face.className = "face";
     face.dataset.field = f.id;
-    face.style.setProperty("--paper", f.paper);
+    face.style.setProperty("--paper", f.light ? "#142421" : "#ddd8ce");
     face.style.setProperty("--face-ink", f.light ? "#f1f2ec" : "#192019");
     face.setAttribute("aria-label", "进入" + f.zh);
-    face.innerHTML =
-      '<img draggable="false" alt=""><span class="imprint">LexAtlas</span><span class="catalogue">FIELD STUDIES / ' +
-      number(i) +
-      '</span><span class="cover-title"></span><span class="cursor-tag"></span>';
-    face.querySelector("img").src = imageSrc(f.id);
-    face.querySelector(".cover-title").textContent = f.question;
+    face.innerHTML = `<span class="cover-surface"><img draggable="false" alt="">
+      <span class="cover-meta"><span class="volume"></span><span class="practice-tag"></span></span>
+      <span class="cover-question" lang="en"></span>
+      <span class="cover-bottom"><span class="cover-titles"><span class="cover-zh"></span><span class="cover-en" lang="en"></span></span>
+      <span class="explore"><span class="record-count"></span> 探索 <span aria-hidden="true">→</span></span></span></span>`;
+    face.querySelector("img").src = imageSrc(f.cover);
+    face.querySelector(".volume").textContent =
+      "VOL. " + number(i) + " / " + count;
+    face.querySelector(".practice-tag").textContent = f.area;
+    face.querySelector(".cover-question").textContent = "“" + f.question + "”";
+    face.querySelector(".cover-zh").textContent = f.zh;
+    face.querySelector(".cover-en").textContent = f.en;
+    face.querySelector(".record-count").textContent = f.records.length + " 篇";
+    function followMouse(event) {
+      if (reduced.matches || touchLayout.matches || event.pointerType !== "mouse" ||
+          event.buttons || drag?.moved || i !== current) return;
+      if (tiltedFace && tiltedFace !== face) clearTilt();
+      tiltedFace = face;
+      const rect = face.getBoundingClientRect();
+      pitch.target = (0.5 - (event.clientY - rect.top) / rect.height) * 16;
+      yaw.target = ((event.clientX - rect.left) / rect.width - 0.5) * 16;
+      lift.target = 1;
+      wakeTilt();
+    }
+    face.addEventListener("pointerenter", followMouse);
+    face.addEventListener("pointermove", followMouse);
+    face.addEventListener("pointerleave", releaseTilt);
+    face.addEventListener("pointerdown", clearTilt);
     face.addEventListener("click", (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       if (performance.now() > suppressClickUntil && i === current)
         enterField(i);
     });
-    face.querySelector(".cursor-tag").textContent = "OPEN FIELD";
     const option = document.createElement("button");
     option.textContent = f.zh;
     option.title = f.zh;
@@ -226,18 +194,17 @@
     option.dataset.index = i;
     option.onclick = () => jump(i);
     fieldTabs.append(option);
-    face.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || i !== current || drag) return;
-      const r = face.getBoundingClientRect();
-      face.style.setProperty(
-        "--cx",
-        Math.max(0, Math.min(r.width - 116, e.clientX - r.left)) + "px",
-      );
-      face.style.setProperty(
-        "--cy",
-        Math.max(22, Math.min(r.height - 22, e.clientY - r.top)) + "px",
-      );
-    });
+    const link = document.createElement("a");
+    link.href = "#detail/" + f.id;
+    link.textContent = f.zh;
+    link.onclick = (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      if (link.hash !== location.hash) location.replace(link.href);
+    };
+    practiceLinks.append(link);
+    practicePicker.add(new Option(f.zh, f.id));
     $("#drum").append(face);
     faces.push(face);
 
@@ -263,6 +230,8 @@
   });
 
   function draw() {
+    if (tiltedFace && (tiltedFace !== faces[current] || position !== target))
+      clearTilt();
     const base = Math.floor(position),
       part = position - base,
       j = cycle(base);
@@ -356,8 +325,7 @@
     syncFieldFilter(true);
     $("#heading").textContent = f.zh + " · " + f.en;
     $("#caption").textContent = f.caption;
-    $("#folio").textContent =
-      "GLOBAL LEGAL ATLAS · " + number(i) + " / " + count;
+    $("#folio").textContent = "全球法律图鉴 · " + number(i) + " / " + count;
     ticks.forEach((t, k) => t.setAttribute("aria-current", String(i === k)));
   }
   function measure() {
@@ -408,7 +376,6 @@
         ? 0
         : Math.min(820, 520 + Math.abs(distance) * 55),
       start = performance.now();
-    if (Math.abs(distance) > 0.1) tickSound();
     if (!duration || Math.abs(distance) < 0.001) {
       settle(updateUrl);
       return;
@@ -558,32 +525,76 @@
         step(["ArrowDown", "PageDown", "ArrowRight"].includes(e.key) ? 1 : -1);
     }
   });
-  function enterField(i) {
+  let entryVeil = null;
+  function clearEntryVeil() {
+    if (!entryVeil) return;
+    for (const effect of entryVeil.getAnimations()) effect.cancel();
+    entryVeil.remove();
+    entryVeil = null;
+  }
+  async function enterField(i) {
+    if (entryVeil) return;
     const id = fields[i].id;
     cancelAnimationFrame(animation);
     animation = 0;
     drag = null;
     history.replaceState(null, "", "#field/" + id);
-    history.pushState({ galleryReturn: id }, "", "#detail/" + id);
-    route();
+    const destination = "#detail/" + id;
+    history.pushState(null, "", destination);
+    if (reduced.matches || !Element.prototype.animate) {
+      route();
+      return;
+    }
+    if (panel.open) closePanel();
+    const veil = document.createElement("div");
+    veil.className = "entry-veil";
+    veil.setAttribute("aria-hidden", "true");
+    entryVeil = veil;
+    document.body.append(veil);
+    try {
+      await veil.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 205, easing: "ease-in", fill: "forwards",
+      }).finished;
+      if (location.hash !== destination) return;
+      route();
+      await veil.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 360, easing: "ease-out", fill: "forwards",
+      }).finished;
+    } catch (error) {
+      if (error.name !== "AbortError") throw error;
+    } finally {
+      if (entryVeil === veil) clearEntryVeil();
+    }
   }
   function route() {
     const [page, id] = location.hash.slice(1).split("/");
     const i = indexOf(id);
     const showDetail = page === "detail" && i >= 0;
     const restoring = gallery.hidden;
+    document.documentElement.classList.toggle("reading-view", showDetail);
     if (panel.open) closePanel();
     if (showDetail) {
+      clearTilt();
       cancelAnimationFrame(animation);
       animation = 0;
       drag = null;
-      selected = id;
-      write("selected", id);
+      const canonicalId = fields[i].id;
+      if (id !== canonicalId)
+        history.replaceState(history.state, "", "#detail/" + canonicalId);
+      selected = canonicalId;
+      write("selected", canonicalId);
+      practicePicker.value = canonicalId;
+      Array.from(practiceLinks.children).forEach((link, index) => {
+        if (index === i) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
       detail.hidden = false;
       gallery.hidden = true;
-      $("#detail-title").textContent = fields[i].zh;
+      $("#detail-zh").textContent = fields[i].zh;
       $("#detail-en").textContent = fields[i].en;
-      $("#return-field").href = "#field/" + id;
+      document.querySelectorAll("[data-home]").forEach((link) => {
+        link.href = "#field/" + canonicalId;
+      });
       window.LexNews.open(fields[i]);
       document.title = fields[i].zh + " · LexAtlas";
       $("#detail-title").focus({ preventScroll: true });
@@ -593,19 +604,16 @@
     detail.hidden = true;
     gallery.hidden = false;
     if (restoring) {
+      window.scrollTo({ top: 0, behavior: "instant" });
       target = i >= 0 ? i : 0;
       settle(false);
       measure();
       faces[current].focus({ preventScroll: true });
     } else if (i >= 0 && i !== current) jump(i);
   }
-  window.addEventListener("hashchange", route);
-  $("#return-field").addEventListener("click", (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (history.state?.galleryReturn === location.hash.split("/")[1])
-      history.back();
-    else location.replace(e.currentTarget.href);
+  window.addEventListener("hashchange", () => {
+    clearEntryVeil();
+    route();
   });
   function toast(text) {
     clearTimeout(toastTimer);
@@ -710,48 +718,7 @@
     write("theme", dark ? "dark" : "light");
     theme();
   };
-  function tickSound() {
-    if (!soundOn || !audio || audio.state !== "running") return;
-    const osc = audio.createOscillator(),
-      g = audio.createGain(),
-      t = audio.currentTime;
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(680, t);
-    osc.frequency.exponentialRampToValueAtTime(200, t + 0.039);
-    g.gain.setValueAtTime(0.042, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
-    osc.connect(g);
-    g.connect(audio.destination);
-    osc.start(t);
-    osc.stop(t + 0.05);
-    osc.onended = () => {
-      osc.disconnect();
-      g.disconnect();
-    };
-  }
-  function soundState() {
-    $("#sound").innerHTML = icon(soundOn ? "sound" : "muted");
-    $("#sound").setAttribute("aria-pressed", String(soundOn));
-    $("#sound").setAttribute(
-      "aria-label",
-      soundOn ? "关闭翻页音效" : "打开翻页音效",
-    );
-  }
-  $("#sound").onclick = async () => {
-    try {
-      if (!soundOn) {
-        audio ??= new (window.AudioContext || window.webkitAudioContext)();
-        await audio.resume();
-      }
-      soundOn = !soundOn;
-      soundState();
-      tickSound();
-    } catch {
-      toast("此浏览器暂时无法播放音效");
-    }
-  };
   theme();
-  soundState();
   metadata(initial);
   measure();
   settle(false);

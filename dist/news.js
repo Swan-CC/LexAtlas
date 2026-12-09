@@ -26,11 +26,16 @@ window.LexNews = (() => {
     fr: [2.5, 46.7],
     au: [133, -25],
   };
-  const eu = new Set(
+  // ISO country codes for the EU jurisdiction shown in the source records.
+  const euMembers = new Set(
     "at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se".split(
       " ",
     ),
   );
+  function mapJurisdiction(code) {
+    if (keys.includes(code)) return code;
+    return keys.includes("eu") && euMembers.has(code) ? "eu" : code;
+  }
   const types = ["全部", "立法动态", "司法案例", "监管动态", "学术前沿"];
   const category = {
     法规: "立法动态",
@@ -71,20 +76,18 @@ window.LexNews = (() => {
   const modules = [
     ["vendor/d3-geo-bundle.js", "d3"],
     ["globe-data.js", "globeFeatures"],
-    ["copyright.js", "copyrightRecords"],
-    ["topics.js", "topicRecords"],
-    ["news-items.js", "newsAdditions"],
     ["globe.js", "createNewsGlobe"],
   ];
   let assets = null,
     token = 0,
     globe = null,
-    topic = null,
+    observer = null,
+    reveals = null,
+    timer = 0,
     items = [],
     keys = [],
     jur = "",
-    type = "全部",
-    uiObserver = null;
+    type = "全部";
   function ready() {
     if (!assets)
       assets = Promise.all(
@@ -111,45 +114,50 @@ window.LexNews = (() => {
       });
     return assets;
   }
-  function setJur(key, focus) {
-    jur = key;
-    renderPicks();
-    renderNews();
-    globe?.select(key, focus);
-  }
-  function renderPicks() {
-    const host = $("#jur-picks");
-    host.replaceChildren();
-    const choices = ["", ...keys];
-    if (jur && !choices.includes(jur)) choices.push(jur);
-    for (const key of choices) {
-      const b = document.createElement("button");
-      b.dataset.jur = key;
-      b.textContent = key ? countryName(key) : "全球";
-      b.setAttribute("aria-pressed", String(key === jur));
-      b.onclick = () => {
-        setJur(key, true);
-        host
-          .querySelector('[aria-pressed="true"]')
-          .focus({ preventScroll: true });
-      };
-      host.append(b);
-    }
-  }
-  function positionDot() {
-    const bar = $("#news-types"),
-      active = bar.querySelector("[aria-pressed=true]");
-    if (!active) return;
-    bar.style.setProperty("--dot-x", active.offsetLeft + 1 + "px");
-    bar.style.setProperty(
-      "--dot-y",
-      active.offsetTop + (active.offsetHeight - 7) / 2 + "px",
+  const dayFormatter = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const scrollStyle = () => (reduced.matches ? "instant" : "smooth");
+  function updateDay() {
+    clearTimeout(timer);
+    const today = dayFormatter.format(new Date());
+    $("#today-count").textContent = items.filter(
+      (r) => r.collectedOn === today,
+    ).length;
+    const time = $("#map-day");
+    time.dateTime = today;
+    time.textContent = today.replaceAll("-", ".");
+    $("#today-stamp").textContent =
+      "今日 · " + today.slice(5).replace("-", ".");
+    timer = setTimeout(
+      updateDay,
+      Math.max(
+        100,
+        Date.parse(today + "T00:00:00+08:00") + 86400000 - Date.now() + 100,
+      ),
     );
   }
-  function renderTabs() {
-    const bar = $("#news-types");
-    bar.replaceChildren();
-    types.forEach((t) => {
+  function onVisible() {
+    if (!document.hidden && globe) updateDay();
+  }
+  function positionDot() {
+    const host = $("#news-types"),
+      active = host.querySelector('[aria-pressed="true"]');
+    if (!active) return;
+    host.style.setProperty("--dot-x", active.offsetLeft + "px");
+    host.style.setProperty(
+      "--dot-y",
+      active.offsetTop + (active.offsetHeight - 6) / 2 + "px",
+    );
+  }
+  function renderTypes() {
+    const host = $("#news-types");
+    host.replaceChildren();
+    for (const t of types) {
       const b = document.createElement("button");
       b.textContent = t;
       b.dataset.type = t;
@@ -157,155 +165,203 @@ window.LexNews = (() => {
         type = t;
         renderNews();
       };
-      bar.append(b);
-    });
+      host.append(b);
+    }
     const dot = document.createElement("i");
     dot.className = "traveller";
     dot.setAttribute("aria-hidden", "true");
-    bar.append(dot);
+    host.append(dot);
   }
-  const ext =
-    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h4.5V7M13 3 7 9M7 4H3v9h9V9"/></svg>';
+  function renderJur() {
+    const select = $("#jur-select"),
+      choices = ["", ...new Set([...keys, ...(jur ? [jur] : [])])];
+    select.replaceChildren();
+    for (const k of choices)
+      select.add(new Option(k ? countryName(k) : "全球", k));
+    select.value = jur;
+    select.onchange = () => {
+      jur = select.value;
+      renderNews();
+    };
+  }
   function renderNews() {
-    const filtered = items.filter(
+    const rows = items.filter(
       (r) =>
-        (!jur || r.jur === jur || (eu.has(jur) && r.jur === "eu")) &&
+        (!jur || jur === r.jur) &&
         (type === "全部" || type === (category[r.kind] || r.kind)),
     );
     $("#news-types")
       .querySelectorAll("button")
       .forEach((b) => {
-        const yes = b.dataset.type === type;
-        b.setAttribute("aria-pressed", String(yes));
-        b.setAttribute("aria-current", String(yes));
+        const selected = b.dataset.type === type;
+        b.setAttribute("aria-pressed", String(selected));
+        b.setAttribute("aria-current", String(selected));
       });
     positionDot();
     $("#news-types").classList.add("ready");
-    const where = jur ? countryName(jur) : "全球";
-    const includesEU = eu.has(jur) && filtered.some((r) => r.jur === "eu");
-    $("#feed-count").textContent =
-      where +
-      (includesEU ? "（含欧盟资料）" : "") +
-      " · " +
-      filtered.length +
-      " 条资讯";
+    const region = jur ? countryName(jur) : "全球";
+    $("#feed-title").textContent = region + "法规与资讯";
+    $("#feed-count").textContent = region + " · " + rows.length + " 条";
     const list = $("#news-list");
-    if (!filtered.length) {
-      list.innerHTML =
-        '<div class="empty-news"><p>' +
-        escape(where) +
-        "在当前筛选下暂无收录。</p></div>";
-      const container = list.firstElementChild;
-      if (type !== "全部") {
-        const b = document.createElement("button");
-        b.textContent = "查看全部类型";
-        b.onclick = () => {
-          type = "全部";
-          renderNews();
-        };
-        container.append(b);
-      }
-      if (jur) {
-        const b = document.createElement("button");
-        b.textContent = "查看全球资讯";
-        b.onclick = () => setJur("", true);
-        container.append(b);
-      }
+    list
+      .querySelectorAll(".reveal-block")
+      .forEach((el) => reveals?.unobserve(el));
+    if (!rows.length) {
+      const box = document.createElement("div");
+      box.className = "empty-notes";
+      const p = document.createElement("p");
+      p.textContent = region + "在当前筛选下暂无收录。";
+      box.append(p);
+      const reset = document.createElement("button");
+      reset.textContent = "查看全球全部资讯";
+      reset.onclick = () => {
+        jur = "";
+        type = "全部";
+        renderJur();
+        renderNews();
+      };
+      box.append(reset);
+      list.replaceChildren(box);
       return;
     }
-    list.innerHTML = filtered
+    list.innerHTML = rows
       .map(
         (r) =>
-          '<article class="news-row"><a target="_blank" rel="noopener noreferrer" href="' +
-          escape(r.url) +
-          '"><div class="news-byline"><span>' +
-          escape(category[r.kind] || r.kind) +
-          "</span><i></i><span>" +
-          countryName(r.jur) +
-          '</span><time datetime="' +
-          r.date +
+          '<article class="news-row reveal-block"><div class="news-meta"><div class="reveal-cut"><time class="rise" datetime="' +
+          escape(r.date) +
           '">' +
-          r.date.replaceAll("-", ".") +
-          "</time></div><h3>" +
+          escape(r.date.replaceAll("-", ".")) +
+          '</time></div><div class="reveal-cut"><span class="rise">' +
+          escape(countryName(r.jur)) +
+          " / " +
+          escape(category[r.kind] || r.kind) +
+          '</span></div></div><a class="news-story" href="' +
+          escape(r.url) +
+          '" target="_blank" rel="noopener noreferrer"><div><h3 class="reveal-cut"><span class="rise">' +
           escape(r.title) +
-          "</h3><p>" +
+          '</span></h3><p class="reveal-cut"><span class="rise">' +
           escape(r.summary) +
-          '</p><div class="news-source"><span>' +
+          '</span></p><small class="reveal-cut"><span class="rise">' +
           escape(r.publisher) +
-          '</span><span class="original">阅读原文' +
-          ext +
-          "</span></div></a></article>",
+          '</span></small></div><span class="original">阅读原文 ↗</span></a></article>',
       )
       .join("");
+    list
+      .querySelectorAll(".reveal-block")
+      .forEach((el) => reveals?.observe(el));
+  }
+  function readFeed(country, which) {
+    jur = country;
+    type = which;
+    renderJur();
+    renderNews();
+    $("#feed-heading").focus({ preventScroll: true });
+    $("#news-section").scrollIntoView({
+      block: "start",
+      behavior: scrollStyle(),
+    });
   }
   function close() {
     token++;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+    observer?.disconnect();
+    observer = null;
+    reveals?.disconnect();
+    reveals = null;
+    $("#news-section").classList.remove("motion-ready");
+    $(".notes-mast").classList.remove("in-view");
     globe?.dispose();
     globe = null;
-    uiObserver?.disconnect();
-    uiObserver = null;
-    topic = null;
   }
   async function open(field) {
     close();
     const request = token;
-    topic = field.id;
-    type = "全部";
     jur = "";
-    $("#detail").scrollTop = 0;
-    $("#news-list").textContent = "";
+    type = "全部";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const hero = $(".wine-hero");
+    hero.dataset.field = field.id;
+    $("#news-list").replaceChildren();
     $("#feed-count").textContent = "正在载入资讯…";
+    $("#coverage-count").textContent = "—";
+    $("#today-count").textContent = "—";
+    $("#covered-jurs").open = false;
+    $("#jur-shortcuts").replaceChildren();
+    $("#globe-coordinate").textContent = "";
+    $("#jur-select").replaceChildren();
     $("#news-types").replaceChildren();
-    $("#jur-picks").replaceChildren();
-    $("#reset-globe").onclick = null;
+    $("#feed-title").textContent = "全球法规与资讯";
+    $("#back-to-globe").onclick = () => {
+      window.scrollTo({ top: 0, behavior: scrollStyle() });
+      $("#news-globe").focus({ preventScroll: true });
+    };
     try {
       await ready();
-      if (token !== request) return;
-      items = [
-        ...window.copyrightRecords,
-        ...window.topicRecords,
-        ...window.newsAdditions,
-      ]
-        .filter((r) => r.topic === topic)
-        .sort(
-          (a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id),
+      if (request !== token) return;
+      items = field.records;
+      keys = [...new Set(items.map((r) => r.jur))].sort((a, b) =>
+        countryName(a).localeCompare(countryName(b), "zh-CN"),
+      );
+      if ("IntersectionObserver" in window) {
+        reveals = new IntersectionObserver(
+          (entries) => {
+            for (const { target, isIntersecting } of entries)
+              target.classList.toggle("in-view", isIntersecting);
+          },
+          { rootMargin: "0px 0px -3% 0px" },
         );
-      keys = Object.keys(names).filter((k) => items.some((r) => r.jur === k));
-      // Start within the coverage area for topics concentrated on one hemisphere.
-      const centers = {
-        copyright: [53, 30],
-        ai: [57, 34],
-        privacy: [116, 33],
-        platform: [0, 45],
-        competition: [-39, 42],
-        company: [48, 29],
-        civil: [3, 45],
-        crime: [62, 40],
-        labor: [-49, 47],
-        finance: [58, 31],
-        climate: [-48, 52],
-        intl: [136, -1],
-      };
-      renderTabs();
-      renderPicks();
+        $("#news-section").classList.add("motion-ready");
+        reveals.observe($(".notes-mast"));
+      }
+      renderTypes();
+      renderJur();
       renderNews();
       globe = window.createNewsGlobe($("#news-globe"), {
-        points,
-        isEuMember: (iso) => eu.has(iso),
-        name: countryName,
-        onPick: (key) => setJur(key, false),
+        name: (code) =>
+          mapJurisdiction(code) === "eu"
+            ? countryName(code) + " · 欧盟"
+            : countryName(code),
+        onPick: (code) => readFeed(mapJurisdiction(code), "全部"),
       });
-      globe.start(keys, centers[topic] || [25, 26]);
-      $("#reset-globe").onclick = () => globe?.reset();
-      uiObserver = new ResizeObserver(positionDot);
-      uiObserver.observe($("#news-types"));
-    } catch (error) {
-      if (token !== request) return;
+      globe.highlight(
+        keys.flatMap((key) => (key === "eu" ? [...euMembers] : [key])),
+      );
+      const firstRegion = keys.includes("cn") ? "cn" : items[0]?.jur;
+      globe.start(points[firstRegion] || [35, 22]);
+      $("#coverage-count").textContent = keys.length;
+      const disclosure = $("#covered-jurs");
+      for (const key of keys) {
+        const b = document.createElement("button");
+        const count = items.filter((record) => record.jur === key).length;
+        b.textContent = countryName(key) + " · " + count + " 篇";
+        b.onclick = () => {
+          disclosure.open = false;
+          readFeed(key, "全部");
+        };
+        $("#jur-shortcuts").append(b);
+      }
+      disclosure.onkeydown = (e) => {
+        if (e.key === "Escape" && disclosure.open) {
+          disclosure.open = false;
+          disclosure.querySelector("summary").focus();
+        }
+      };
+      updateDay();
+      document.addEventListener("visibilitychange", onVisible);
+      document
+        .querySelectorAll("[data-feed]")
+        .forEach((b) => (b.onclick = () => readFeed("", b.dataset.feed)));
+      observer = new ResizeObserver(positionDot);
+      observer.observe($("#news-types"));
+    } catch (err) {
+      if (request !== token) return;
       $("#feed-count").textContent = "资料加载未完成";
-      $("#news-list").innerHTML =
-        '<div class="load-error"><button>重新载入</button></div>';
-      $("#news-list button").onclick = () => open(field);
-      console.error("Unable to load topic view", error);
+      const retry = document.createElement("button");
+      retry.textContent = "重新载入";
+      retry.onclick = () => open(field);
+      $("#news-list").replaceChildren(retry);
+      console.error("Topic view could not load", err);
     }
   }
   return { open, close };

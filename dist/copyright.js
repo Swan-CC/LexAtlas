@@ -6,6 +6,7 @@ window.copyrightRecords = [
     kind: "官方指引",
     title: "从训练到生成，日本如何判断著作权问题？",
     date: "2024-03-15",
+    collectedOn: "2026-12-08",
     publisher: "日本文化审议会著作权分科会法制度小委员会",
     url: "https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/pdf/94037901_01.pdf",
     summary:
@@ -27,6 +28,7 @@ window.copyrightRecords = [
     kind: "立法资料",
     title: "日本著作权法修正引入信息分析规则",
     date: "2018-05-25",
+    collectedOn: "2026-12-08",
     publisher: "日本文化厅",
     url: "https://www.bunka.go.jp/english/policy/copyright/amendments_2018/",
     summary:
@@ -47,6 +49,7 @@ window.copyrightRecords = [
     kind: "研究报告",
     title: "美国版权局如何识别生成内容中的人类创作？",
     date: "2025-01-29",
+    collectedOn: "2026-12-08",
     publisher: "美国版权局",
     url: "https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf",
     summary:
@@ -67,6 +70,7 @@ window.copyrightRecords = [
     kind: "研究报告",
     title: "用受保护作品训练模型，合理使用如何判断？",
     date: "2025-05-09",
+    collectedOn: "2026-12-08",
     publisher: "美国版权局",
     url: "https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf",
     summary:
@@ -87,6 +91,7 @@ window.copyrightRecords = [
     kind: "法规",
     title: "欧盟要求通用人工智能模型提供者公开训练内容摘要",
     date: "2024-07-12",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-53",
     summary:
@@ -107,6 +112,7 @@ window.copyrightRecords = [
     kind: "法规",
     title: "文本与数据挖掘中的权利保留",
     date: "2019-05-17",
+    collectedOn: "2026-12-08",
     publisher: "欧洲议会、欧盟理事会",
     url: "https://eur-lex.europa.eu/eli/dir/2019/790/oj/eng",
     summary:
@@ -127,6 +133,7 @@ window.copyrightRecords = [
     kind: "政策咨询",
     title: "英国就训练许可和计算机生成作品公开征求意见",
     date: "2024-12-17",
+    collectedOn: "2026-12-08",
     publisher: "英国知识产权局等部门",
     url: "https://www.gov.uk/government/consultations/copyright-and-artificial-intelligence/copyright-and-artificial-intelligence",
     summary:
@@ -147,6 +154,7 @@ window.copyrightRecords = [
     kind: "研究报告",
     title: "英国政府重新评估训练例外与计算机生成作品保护",
     date: "2026-03-18",
+    collectedOn: "2026-12-08",
     publisher: "英国科学、创新与技术部等部门",
     url: "https://www.gov.uk/government/publications/report-and-impact-assessment-on-copyright-and-artificial-intelligence/report-on-copyright-and-artificial-intelligence",
     summary:
@@ -167,6 +175,7 @@ window.copyrightRecords = [
     kind: "部门规章",
     title: "生成式人工智能服务的训练数据从哪里来？",
     date: "2023-07-13",
+    collectedOn: "2026-12-08",
     publisher: "国家互联网信息办公室等七部门",
     url: "https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm",
     summary:
@@ -187,6 +196,7 @@ window.copyrightRecords = [
     kind: "司法案例",
     title: "北京互联网法院如何认定 AI 文生图中的独创性？",
     date: "2023-11-27",
+    collectedOn: "2026-12-08",
     publisher: "北京互联网法院",
     url: "https://english.bjinternetcourt.gov.cn/2023-12/28/c_688.htm",
     summary:

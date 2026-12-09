@@ -1,306 +1,372 @@
-/* Natural Earth geographic coordinates are rotated as a sphere. D3's
-   orthographic projection clips geometry at the visible horizon. */
-window.createNewsGlobe = function createNewsGlobe(
-  canvas,
-  { points, isEuMember, name, onPick },
-) {
+/* Both hemispheres of the wire cage track the same camera. Country hit
+   testing inverts the front projection, so a click cannot select hidden land. */
+window.createNewsGlobe = function (canvas, { name, onPick }) {
   const d3 = window.d3,
-    features = window.globeFeatures;
-  const ctx = canvas.getContext("2d");
-  const projection = d3.geoOrthographic().precision(0.65).clipAngle(90);
-  const path = d3.geoPath(projection, ctx);
-  const grid = d3.geoGraticule().step([30, 20])();
+    features = window.globeFeatures,
+    ctx = canvas.getContext("2d");
+  const front = d3.geoOrthographic().clipAngle(90).precision(0.55);
+  const back = d3
+    .geoOrthographic()
+    .clipAngle(90)
+    .reflectX(true)
+    .precision(0.65);
+  const land = d3.geoOrthographic().clipAngle(90).precision(0.5);
+  const frontPath = d3.geoPath(front, ctx),
+    backPath = d3.geoPath(back, ctx),
+    landPath = d3.geoPath(land, ctx);
+  const grid = d3.geoGraticule().step([30, 25])();
+  const bounds = features.map((feature) => ({
+    feature,
+    box: d3.geoBounds(feature),
+  }));
+  // A conservative spherical cap avoids projecting countries behind the horizon.
+  const radians = Math.PI / 180;
+  const layers = bounds.map(({ feature, box: [[w, s], [e, n]] }) => {
+    const span = e >= w ? e - w : e + 360 - w;
+    const latitude = ((s + n) * radians) / 2,
+      longitude = (w + span / 2) * radians;
+    const reach = Math.min(Math.PI / 2, ((span + n - s) * radians) / 2);
+    return {
+      feature,
+      x: Math.cos(latitude) * Math.cos(longitude),
+      y: Math.cos(latitude) * Math.sin(longitude),
+      z: Math.sin(latitude),
+      threshold: -Math.sin(reach) - 0.002,
+    };
+  });
+  const coord = document.querySelector("#globe-coordinate");
+  const motionButton = document.querySelector("#globe-motion");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const offsets = {
-    gb: [-18, -22],
-    eu: [19, 16],
-    jp: [19, -14],
-    kr: [-19, 15],
-    cn: [-12, 17],
-    fr: [-20, 19],
-    de: [19, -15],
-    sg: [18, 15],
-    us: [12, -17],
-    ca: [-17, -16],
-    au: [12, 16],
-  };
-  let lon = 50,
-    lat = 29,
-    initial = [50, 29],
+  let vx = 0,
+    vy = 0,
+    previousFrame = 0,
+    inView = false,
+    pointer = null,
+    nextHoverCheck = 0,
+    resumeAt = 0;
+  const tip = document.querySelector("#globe-tooltip");
+  let longitude = 36,
+    latitude = 23,
     width = 0,
     height = 0,
     radius = 0,
-    cx = 0,
-    cy = 0,
-    dpr = 1,
-    covered = [],
-    selection = "",
-    pins = [],
+    dpr = 1;
+  let highlights = new Set(),
+    hover = "",
     drag = null,
-    frame = 0,
-    spin = 0,
+    drawFrame = 0,
     disposed = false;
-  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const wrap = (x) => ((((x + 540) % 360) + 360) % 360) - 180;
-  function circle(x, y, r) {
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+    wrap = (v) => ((((v + 540) % 360) + 360) % 360) - 180;
+  function curve(path, geom, ink, weight) {
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
+    path(geom);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = weight;
+    ctx.stroke();
   }
   function draw() {
-    frame = 0;
-    if (disposed || !width) return;
-    const dark = document.documentElement.dataset.theme === "dark";
+    if (disposed || !radius) return;
+    const cx = width / 2,
+      cy = height / 2;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    projection.rotate([-lon, -lat, 0]).translate([cx, cy]).scale(radius);
-    ctx.save();
-    ctx.translate(cx, cy + radius * 1.04);
-    ctx.scale(1, 0.105);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.76);
-    shadow.addColorStop(0, dark ? "#0008" : "#33392d38");
-    shadow.addColorStop(0.65, dark ? "#0002" : "#41443210");
-    shadow.addColorStop(1, "transparent");
-    ctx.fillStyle = shadow;
-    ctx.fillRect(-radius, -radius, 2 * radius, 2 * radius);
-    ctx.restore();
-    circle(cx, cy, radius);
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = dark ? "#454b47" : "#dfe3da";
-    ctx.fill();
-    for (const f of features) {
-      const iso = f.properties.id;
-      const member = isEuMember(iso);
-      const has = covered.includes(iso) || (member && covered.includes("eu"));
-      const chosen = iso === selection || (member && selection === "eu");
-      ctx.beginPath();
-      path(f);
-      ctx.fillStyle = chosen
-        ? dark
-          ? "#e9cb90"
-          : "#927340"
-        : has
-          ? dark
-            ? "#ac9b74"
-            : "#d0bf97"
-          : dark
-            ? "#767a6d"
-            : "#f5f3e9";
-      ctx.fill();
-      ctx.strokeStyle = dark ? "#343e3899" : "#888d7d99";
-      ctx.lineWidth = Math.max(0.45, radius / 430);
-      ctx.stroke();
-    }
+    front.translate([cx, cy]).scale(radius).rotate([-longitude, -latitude, 0]);
+    back
+      .translate([cx, cy])
+      .scale(radius)
+      .rotate([180 - longitude, latitude, 0]);
+    land
+      .translate([cx, cy])
+      .scale(radius * 1.035)
+      .rotate([-longitude, -latitude, 0]);
     ctx.beginPath();
-    path(grid);
-    ctx.strokeStyle = dark ? "#c7cebe26" : "#75827332";
-    ctx.lineWidth = 0.65;
-    ctx.stroke();
-    const light = ctx.createRadialGradient(
-      cx - radius * 0.4,
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    const glass = ctx.createRadialGradient(
+      cx - radius * 0.35,
       cy - radius * 0.42,
-      radius * 0.05,
-      cx - radius * 0.26,
-      cy - radius * 0.24,
-      radius * 1.5,
+      radius * 0.1,
+      cx,
+      cy,
+      radius * 1.2,
     );
-    light.addColorStop(0, "#fffff72e");
-    light.addColorStop(0.46, "#f7f6e80c");
-    light.addColorStop(0.74, "#1e2e2622");
-    light.addColorStop(1, "#11231e8a");
-    ctx.fillStyle = light;
-    ctx.fillRect(cx - radius, cy - radius, 2 * radius, 2 * radius);
-    ctx.restore();
-    circle(cx, cy, radius - 0.3);
-    ctx.lineWidth = 0.85;
-    ctx.strokeStyle = dark ? "#b4b9a744" : "#898e7f85";
+    glass.addColorStop(0, "rgba(255,255,245,.72)");
+    glass.addColorStop(0.64, "rgba(248,249,233,.53)");
+    glass.addColorStop(1, "rgba(217,222,201,.44)");
+    ctx.fillStyle = glass;
+    ctx.fill();
+    curve(backPath, grid, "rgba(22,23,18,.30)", 0.84);
+    curve(frontPath, grid, "rgba(12,14,10,.85)", 1.05);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.lineWidth = 1.32;
+    ctx.strokeStyle = "#151710";
     ctx.stroke();
-    pins = [];
-    const ordered = [...covered].sort(
-      (a, b) => Number(a === selection) - Number(b === selection),
-    );
-    for (const key of ordered) {
-      const ll = points[key];
-      if (!ll || d3.geoDistance([lon, lat], ll) > 1.525) continue;
-      const [x, y] = projection(ll),
-        [dx, dy] = offsets[key] || [16, -18],
-        label = name(key),
-        chosen = selection === key;
-      ctx.font =
-        "500 " +
-        (width < 350 ? 11 : 12) +
-        'px -apple-system, "PingFang SC", sans-serif';
-      const w = ctx.measureText(label).width + 12,
-        h = 21;
-      let tx = clamp(x + dx - (dx < 0 ? w : 0), 3, width - w - 3),
-        ty = clamp(y + dy - h / 2, 3, height - h - 3);
-      for (const p of pins) {
-        if (
-          tx < p.tx + p.w + 2 &&
-          tx + w > p.tx - 2 &&
-          ty < p.ty + h + 2 &&
-          ty + h > p.ty - 2
-        )
-          ty = clamp(p.ty + h + 4, 3, height - h - 3);
-      }
-      ctx.strokeStyle = dark ? "#dfd6bb" : "#776b4f";
-      ctx.lineWidth = 0.85;
+    const cosLat = Math.cos(latitude * radians),
+      z = Math.sin(latitude * radians),
+      x = cosLat * Math.cos(longitude * radians),
+      y = cosLat * Math.sin(longitude * radians);
+    for (const layer of layers) {
+      if (x * layer.x + y * layer.y + z * layer.z < layer.threshold) continue;
+      const f = layer.feature;
+      const k = f.properties.id,
+        active = highlights.has(k);
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(tx + w / 2, ty + h / 2);
-      ctx.stroke();
-      circle(x, y, 4.4);
-      ctx.fillStyle = dark ? "#f0e1bf" : "#fff9ec";
+      landPath(f);
+      ctx.fillStyle = active
+        ? "#090a07"
+        : k === hover
+          ? "rgba(220,224,198,.97)"
+          : "rgba(246,246,226,.86)";
       ctx.fill();
-      ctx.strokeStyle = "#74633f";
+      ctx.lineWidth = active ? 1.1 : 0.67;
+      ctx.strokeStyle = active ? "#090a07" : "rgba(41,42,30,.58)";
       ctx.stroke();
-      circle(x, y, 2.25);
-      ctx.fillStyle = "#805c2b";
-      ctx.fill();
-      ctx.fillStyle = chosen ? "#252923" : dark ? "#252923" : "#faf9f2";
-      ctx.fillRect(tx, ty, w, h);
-      ctx.strokeStyle = chosen ? "#252923" : dark ? "#737a69" : "#c0bba9";
-      ctx.strokeRect(tx + 0.25, ty + 0.25, w - 0.5, h - 0.5);
-      ctx.fillStyle = chosen || dark ? "#f7f5eb" : "#332f24";
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "center";
-      ctx.fillText(label, tx + w / 2, ty + h / 2 + 0.5);
-      pins.push({ key, x, y, tx, ty, w, h });
+    }
+    if (hover) {
+      const f = features.find((v) => v.properties.id === hover);
+      if (f) curve(landPath, f, "#12130d", 1.45);
     }
   }
-  function schedule() {
-    if (!frame && !disposed) frame = requestAnimationFrame(draw);
-  }
-  function resize() {
-    const r = canvas.getBoundingClientRect();
-    width = r.width;
-    height = r.height;
-    if (!width || !height) return;
-    dpr = Math.min(2, devicePixelRatio || 1);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    radius = Math.min(width * 0.444, height * 0.444);
-    cx = width * 0.5;
-    cy = height * 0.47;
-    schedule();
-  }
-  function pick(x, y) {
-    const pin = [...pins]
-      .reverse()
-      .find(
-        (p) =>
-          (x >= p.tx - 2 &&
-            x <= p.tx + p.w + 2 &&
-            y >= p.ty - 2 &&
-            y <= p.ty + p.h + 2) ||
-          Math.hypot(p.x - x, p.y - y) < 7,
-      );
-    if (pin) {
-      onPick(pin.key);
+  function animate(now) {
+    drawFrame = 0;
+    if (disposed || document.hidden || !inView) {
+      previousFrame = 0;
       return;
     }
-    if (Math.hypot(x - cx, y - cy) > radius) return;
-    const ll = projection.invert([x, y]);
-    if (!ll) return;
-    const feature = features.find((f) => d3.geoContains(f, ll));
-    if (feature) onPick(feature.properties.id);
+    const dt = Math.min(48, previousFrame ? now - previousFrame : 16.67);
+    previousFrame = now;
+    let moving = false;
+    if (!drag) {
+      if (!reduced.matches && Math.hypot(vx, vy) > 0.001) {
+        const decay = Math.exp(-dt / 175);
+        longitude = wrap(longitude + vx * 175 * (1 - decay));
+        latitude = clamp(latitude + vy * 175 * (1 - decay), -82, 82);
+        vx *= decay;
+        vy *= decay;
+        moving = true;
+      } else if (motionButton.dataset.running === "true") {
+        if (now >= resumeAt)
+          longitude = wrap(longitude + dt * (reduced.matches ? 0.0018 : 0.005));
+        moving = true;
+      }
+    }
+    draw();
+    if (pointer && now >= nextHoverCheck) {
+      updateHover(pointer.x, pointer.y);
+      nextHoverCheck = now + 85;
+    }
+    const label =
+      Math.abs(latitude).toFixed(1) +
+      "°" +
+      (latitude < 0 ? "S" : "N") +
+      "  " +
+      Math.abs(longitude).toFixed(1) +
+      "°" +
+      (longitude < 0 ? "W" : "E");
+    if (coord.textContent !== label) coord.textContent = label;
+    if (moving) redraw();
+    else previousFrame = 0;
   }
-  function orient(to) {
-    cancelAnimationFrame(spin);
-    if (!to) return;
-    const start = performance.now(),
-      from = [lon, lat],
-      dx = wrap(to[0] - lon);
-    const paint = (now) => {
-      const t = reduced.matches ? 1 : clamp((now - start) / 440, 0, 1),
-        k = 1 - (1 - t) ** 3;
-      lon = wrap(from[0] + dx * k);
-      lat = from[1] + (to[1] - from[1]) * k;
-      schedule();
-      if (t < 1) spin = requestAnimationFrame(paint);
-    };
-    spin = requestAnimationFrame(paint);
+  function redraw() {
+    if (!drawFrame && !disposed && inView && !document.hidden)
+      drawFrame = requestAnimationFrame(animate);
+  }
+  function resize() {
+    const box = canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    if (
+      width === box.width &&
+      height === box.height &&
+      dpr === Math.min(devicePixelRatio || 1, 2)
+    )
+      return;
+    width = box.width;
+    height = box.height;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    radius = Math.min(width, height) * 0.468;
+    redraw();
+  }
+  function hit(x, y) {
+    const dist = Math.hypot(x - width / 2, y - height / 2);
+    if (dist > radius * 1.035) return null;
+    const pt = land.invert([x, y]);
+    if (!pt || !Number.isFinite(pt[0])) return null;
+    const [lon, lat] = pt;
+    const match = bounds.find(
+      ({ box: [[w, s], [e, n]], feature }) =>
+        lat >= s &&
+        lat <= n &&
+        (w <= e ? lon >= w && lon <= e : lon >= w || lon <= e) &&
+        d3.geoContains(feature, pt),
+    );
+    return match ? match.feature.properties.id : dist <= radius ? "" : null;
+  }
+  function dismiss() {
+    tip.hidden = true;
+    if (hover) {
+      hover = "";
+      redraw();
+    }
+  }
+  function move(e) {
+    if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      drag.moved = true;
+      const nextLon = wrap(drag.lon - (dx * 78) / radius);
+      const nextLat = clamp(drag.lat + (dy * 68) / radius, -82, 82);
+      const dt = Math.max(4, e.timeStamp - drag.time);
+      const blend = 1 - Math.exp(-dt / 25);
+      vx += (clamp(wrap(nextLon - longitude) / dt, -0.35, 0.35) - vx) * blend;
+      vy += (clamp((nextLat - latitude) / dt, -0.3, 0.3) - vy) * blend;
+      longitude = nextLon;
+      latitude = nextLat;
+      drag.time = e.timeStamp;
+      redraw();
+      return;
+    }
+    if (e.pointerType !== "mouse" || drag) return;
+    const box = canvas.getBoundingClientRect();
+    pointer = { x: e.clientX - box.left, y: e.clientY - box.top };
+    resumeAt = performance.now() + 320;
+    updateHover(pointer.x, pointer.y);
+  }
+  function updateHover(x, y) {
+    const k = hit(x, y);
+    if (k === null) {
+      dismiss();
+      return;
+    }
+    if (k !== hover) {
+      hover = k;
+      redraw();
+    }
+    tip.hidden = false;
+    const label = k ? name(k) : "全球资讯";
+    if (tip.textContent !== label) tip.textContent = label;
+    tip.style.left = clamp(x + 15, 3, width - tip.offsetWidth - 3) + "px";
+    tip.style.top = clamp(y + 12, 3, height - tip.offsetHeight - 3) + "px";
   }
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
-    cancelAnimationFrame(spin);
+    pointer = null;
+    dismiss();
+    vx = vy = 0;
     drag = {
+      time: e.timeStamp,
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
-      lon,
-      lat,
+      lon: longitude,
+      lat: latitude,
       moved: false,
     };
     canvas.setPointerCapture(e.pointerId);
   };
-  canvas.onpointermove = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-    drag.moved = true;
-    canvas.classList.add("held");
-    lon = wrap(drag.lon - (dx * 78) / radius);
-    lat = clamp(drag.lat + (dy * 65) / radius, -87, 87);
-    schedule();
+  canvas.onpointermove = move;
+  canvas.onpointerleave = () => {
+    pointer = null;
+    dismiss();
+    redraw();
+  };
+  motionButton.onclick = () => {
+    const running = motionButton.dataset.running !== "true";
+    motionButton.dataset.running = String(running);
+    motionButton.textContent = running ? "暂停自转" : "继续自转";
+    vx = vy = 0;
+    resumeAt = 0;
+    redraw();
   };
   function release(e) {
-    if (!drag || drag.id !== e.pointerId) return;
-    const wasDrag = drag.moved;
+    if (!drag || e.pointerId !== drag.id) return;
+    const click = !drag.moved && e.type === "pointerup";
+    if (
+      click ||
+      e.type !== "pointerup" ||
+      e.timeStamp - drag.time > 85 ||
+      reduced.matches
+    )
+      vx = vy = 0;
+    resumeAt = performance.now() + 850;
     drag = null;
-    canvas.classList.remove("held");
-    if (!wasDrag && e.type === "pointerup") {
-      const r = canvas.getBoundingClientRect();
-      pick(e.clientX - r.left, e.clientY - r.top);
+    redraw();
+    if (click) {
+      const box = canvas.getBoundingClientRect(),
+        k = hit(e.clientX - box.left, e.clientY - box.top);
+      if (k !== null) {
+        dismiss();
+        onPick(k);
+      }
     }
   }
-  canvas.onpointerup = release;
-  canvas.onpointercancel = release;
-  canvas.onlostpointercapture = release;
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      release;
   canvas.onkeydown = (e) => {
-    const change = {
-      ArrowLeft: [-14, 0],
-      ArrowRight: [14, 0],
-      ArrowUp: [0, 10],
-      ArrowDown: [0, -10],
+    const direction = {
+      ArrowUp: [0, 12],
+      ArrowDown: [0, -12],
+      ArrowLeft: [-15, 0],
+      ArrowRight: [15, 0],
     }[e.key];
-    if (change) {
+    if (direction) {
       e.preventDefault();
-      cancelAnimationFrame(spin);
-      lon = wrap(lon + change[0]);
-      lat = clamp(lat + change[1], -87, 87);
-      schedule();
+      vx = vy = 0;
+      pointer = null;
+      resumeAt = performance.now() + 650;
+      longitude = wrap(longitude + direction[0]);
+      latitude = clamp(latitude + direction[1], -82, 82);
+      dismiss();
+      redraw();
     }
-    if (e.key === "Home") {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      orient(initial);
+      onPick(hit(width / 2, height / 2) || "");
     }
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  const viewport = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView) {
+      vx = vy = 0;
+      previousFrame = 0;
+      pointer = null;
+      dismiss();
+    }
+    redraw();
+  });
+  viewport.observe(canvas);
+  document.addEventListener("visibilitychange", redraw);
+  reduced.addEventListener("change", redraw);
   return {
-    start(keys, center) {
-      covered = keys;
-      initial = center;
-      [lon, lat] = center;
+    start(center) {
+      [longitude, latitude] = center;
+      resumeAt = 0;
       resize();
+      redraw();
     },
-    select(key, focus) {
-      selection = key;
-      if (focus) orient(key ? points[key] : initial);
-      schedule();
-    },
-    reset() {
-      orient(initial);
+    highlight(keys) {
+      highlights = new Set(keys);
+      redraw();
     },
     dispose() {
       disposed = true;
       observer.disconnect();
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(spin);
+      viewport.disconnect();
+      document.removeEventListener("visibilitychange", redraw);
+      reduced.removeEventListener("change", redraw);
+      cancelAnimationFrame(drawFrame);
+      tip.hidden = true;
+      motionButton.onclick = null;
       canvas.onpointerdown =
         canvas.onpointermove =
+        canvas.onpointerleave =
         canvas.onpointerup =
         canvas.onpointercancel =
         canvas.onlostpointercapture =

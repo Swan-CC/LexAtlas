@@ -1,0 +1,64 @@
+# LexAtlas 免费资讯采集
+
+现有专题页和交互地图读取 `dist/collected.js`。程序只将审核通过的中文标题、摘要、原始日期、机构、法域、类型、专题和官方链接导出到这个文件。历史编辑稿仍在原资料集中。法域比较使用其独立资料集，采集程序没有向比较栏写入法律结论的入口。
+
+## 运行与审核
+
+在 lexatlas 仓库根目录执行。Python 3.9 或以上，当前使用 macOS，依赖全部来自标准库。
+
+```sh
+python3 collector/collect.py collect
+python3 collector/collect.py collect --source fr
+python3 collector/collect.py report
+python3 collector/collect.py pending
+python3 collector/collect.py show 478
+```
+
+数据库在 `.local/news.sqlite3`，可通过环境变量 `LEXATLAS_DB` 修改。首次从北京时间当天起向前取 30 个自然日。联邦公报会翻完可用结果页，按标题、机构和原文摘要初筛，可命中多个领域。关键词可能误判。空字段表示来源未提供或尚未审核。无匹配类型时留空。RSS 接入后只能读取官方订阅当前保留的记录。国内页面与其他暂缓来源不抓取正文。
+
+每个来源独立提交事务。成功后才推进游标，下次从上次成功日期前两天起重查。规范化原文链接与原始元数据的 SHA-256 分别约束唯一。同一原文的元数据变动会撤回本地审核并重新分类。每个域名顺序访问，至少间隔两秒，尊重更长的 robots 延时；仅对部分临时网关错误重试一次。遇访问验证、拒绝或频控即停止该来源。每次运行写入 run 表，区分读取、新增、修订、错误与策略跳过。
+
+审核时阅读完整官方原文并核对文号、日期、机构、状态、适用范围。用 show 输出的 id 和原文版本 digest 准备 UTF-8 JSON 文件。以下为字段示意，替换括号中的内容后使用。
+
+```json
+{
+  "id": 478,
+  "digest": "<show 输出的 digest>",
+  "review": "approved",
+  "title_zh": "<经核验的中文标题>",
+  "summary_zh": "<独立撰写的中文摘要>",
+  "key_points": "<原文支持的要点>",
+  "evidence": "<正式原文链接和核对说明>",
+  "kind": "立法动态",
+  "topics": ["copyright"]
+}
+```
+
+执行 `python3 collector/collect.py review review.json`。退回使用同一 id 和 digest，review 填 rejected，evidence 写原因。审核记录保存在 review_log。审核和采集均会重新生成公开快照。编辑可用 `python3 collector/collect.py export` 单独导出。未来翻译服务可读取 show 的 JSON，将译稿交给上述审核流程；当前没有配置或调用任何模型。法域比较所依据的法条、判例需另行核验。
+
+公开站是静态发布。审核结束后，把最新 dist 和对应源码版本用现有 Sites 项目保存并发布，原分享地址会显示新版本。数据库、候选原文、访问日志和任何后端配置都不进入 dist。数据库存于本机，应定期备份；如需迁往 Supabase，可将 schema 映射为 PostgreSQL，然后迁移数据和后台写入逻辑。当前无 Supabase 账户或密钥依赖。
+
+## 每六小时运行
+
+macOS 执行 `python3 collector/install_schedule.py` 安装或更新用户 LaunchAgent。每天按系统时区 00:00、06:00、12:00、18:00 启动，当前时区为上海。需要用户会话和联网。系统休眠错过的日历触发通常在唤醒后合并运行，关机期间无法采集，下次成功时按游标补取。更换项目路径后需重新安装。
+
+```sh
+launchctl print gui/$(id -u)/org.lexatlas.public-news
+launchctl kickstart gui/$(id -u)/org.lexatlas.public-news
+```
+
+来源级错误在 SQLite 的 run 表和 report 中。调度器本身的启动错误记录在 `.local/schedule-errors.log`。来源目录、证据入口和规则见 sources.py。source.enabled=0 可以暂停单一来源；有权限疑问的来源另有代码级停用原因，需取得依据并测通真实数据结构后才可启用。
+
+## 第一批来源审查（2026-12-09）
+
+| 来源 | 实测结果与使用范围 |
+| --- | --- |
+| [美国联邦公报 API](https://www.federalregister.gov/developers/documentation/api/v1) | 无需注册。robots 允许本 API 路径，实测 JSON 有原始发布日期、机构、文号及正式刊本链接。[联邦公报重印规则](https://www.ecfr.gov/current/title-1/chapter-I/subchapter-A/part-2/section-2.6)。只发布核验后的信息与自撰中文摘要。 |
+| [中国网信网](https://www.cac.gov.cn/) | 首页可读，robots 有路径限制，页脚声明版权。尚未确认拟采列表的自动采集与内容再利用条件，暂缓。 |
+| [国务院政策文件库](https://www.gov.cn/zhengce/zhengcewenjianku/) | 入口通过脚本转到独立检索域；[网站声明](https://www.gov.cn/home/2014-02/23/content_5046258.htm)涉及不同内容权利人。未验证无需许可且可用的采集入口，暂缓。 |
+| [最高人民法院](https://www.court.gov.cn/zixun/gengduo/104.html) | 典型案例列表可读，robots 请求返回 HTML。尚未确认自动访问及使用条件，暂缓。 |
+| [SEC 官方 RSS 目录](https://www.sec.gov/files/about/secrss.shtml) | 配置官方新闻 RSS 路径，本机访问 robots 返回 HTTP 403。记录失败，不绕过；后续正常轮次重查。 |
+| [FTC 官方 RSS 目录](https://www.ftc.gov/news-events/stay-connected/ftc-rss-feeds) | 官方所列新闻稿 feed 实测 HTTP 404。参考[网站内容政策](https://www.ftc.gov/policy-notices/website-policy)，不转抓正文；后续正常轮次重查。 |
+| [EUR-Lex 订阅说明](https://eur-lex.europa.eu/content/help/search/predefined-rss.html) | 当前环境返回访问验证，robots 为 HTTP 202，没有取得可验证的实时 feed。暂缓，不推测入口。 |
+
+暂缓来源每轮记录原因，不重复请求受限内容。其他国家及机构尚未启用。正式公开的核验样例是[美国政府出版局正式刊本 2026-24792](https://www.govinfo.gov/content/pkg/FR-2026-12-07/html/2026-24792.htm)。

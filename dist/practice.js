@@ -203,12 +203,17 @@ window.lexPractices = (() => {
     },
   ];
   return practices.map((practice) => {
-    const records = library
+    const editorial = library
       .filter(
         (r) =>
           practice.topics.includes(r.topic) ||
           practice.recordIds.includes(r.id),
-      )
+      );
+    const urls = new Set(editorial.map((r) => r.url));
+    const collected = (window.lexCollected || []).filter(
+      (r) => r.fields.includes(practice.id) && !urls.has(r.url),
+    );
+    const records = [...editorial, ...collected]
       .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
     return { ...practice, records };
   });

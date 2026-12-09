@@ -44,7 +44,6 @@ window.LexNews = (() => {
     部门规章: "监管动态",
     官方指引: "监管动态",
     政策咨询: "监管动态",
-    研究报告: "监管动态",
     官方资料: "监管动态",
   };
   const $ = (selector) => document.querySelector(selector),
@@ -192,7 +191,8 @@ window.LexNews = (() => {
   function renderTypes() {
     const host = $("#news-types");
     host.replaceChildren();
-    for (const t of types) {
+    const available = new Set(records.map((r) => category[r.kind] || r.kind));
+    for (const t of new Set([...types, ...available])) {
       const b = document.createElement("button");
       b.textContent = t;
       b.dataset.type = t;

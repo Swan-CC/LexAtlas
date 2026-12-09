@@ -71,7 +71,7 @@
   const icon = (key) =>
     '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[key] + "</svg>";
   const imageSrc = (id) =>
-    window.lexCoverImages?.[id] || "covers/" + id + ".webp";
+    window.lexCoverImages?.[id] || "covers/" + id + ".webp?v=blue-print-1";
   const detail = $("#detail"),
     menuTabs = $("#menu-tabs"),
     fieldTabs = $("#field-tabs");
@@ -150,8 +150,8 @@
     face.href = "#detail/" + f.id;
     face.className = "face";
     face.dataset.field = f.id;
-    face.style.setProperty("--paper", f.light ? "#142421" : "#ddd8ce");
-    face.style.setProperty("--face-ink", f.light ? "#f1f2ec" : "#192019");
+    face.style.setProperty("--paper", "#eae4d9");
+    face.style.setProperty("--face-ink", "#123d80");
     face.setAttribute("aria-label", "进入" + f.zh);
     face.innerHTML = `<span class="cover-surface"><img draggable="false" alt="">
       <span class="cover-meta"><span class="volume"></span><span class="practice-tag"></span></span>

@@ -1,12 +1,12 @@
 # LexAtlas · 全球法律图鉴
 
-LexAtlas 是一个按业务领域和法域组织的法律资讯网站。读者可以从 12 个专题封面进入，旋转地球选择国家或地区，筛选资讯，再沿原文链接核对发布机构、日期和文件内容。[在线体验](https://lexatlas-law-observatory-csw.gzhyuqin.chatgpt.site/)
+LexAtlas 是一个按业务领域和法域组织的法律资讯网站。读者可以从 12 个专题封面进入，旋转地球选择国家或地区，筛选资讯，再沿原文链接核对发布机构、日期和文件内容。[在线体验](https://a1c65757face2adde.app.workbuddy.host/?sharecode=SBKXXKLDFP)
 
 ## 从一条资讯看项目
 
-在[竞争法与反垄断专题](https://lexatlas-law-observatory-csw.gzhyuqin.chatgpt.site/#detail/competition)选择「欧盟」，可以看到 Standard Life 等方的经营者集中公告。网页区分了委员会作出决定和公报刊登公告的日期，并附上官方原文。涉及并购的同一条资讯也能在「公司治理与并购」找到。
+例如，欧盟关于 Standard Life 等方的经营者集中公告同时归入「竞争法与反垄断」和「公司治理与并购」。网页区分了委员会作出决定和公报刊登公告的日期，并附上官方原文。[竞争法与反垄断专题](https://a1c65757face2adde.app.workbuddy.host/?sharecode=SBKXXKLDFP#detail/competition)
 
-前端采用 HTML、CSS 和原生 JavaScript，使用 D3 Geo 和 Natural Earth 地图数据绘制可交互地球。首页支持桌面封面倾斜和页面转场，移动端可以直接点按封面。另有[法域比较视图](https://lexatlas-law-observatory-csw.gzhyuqin.chatgpt.site/atlas.html)，使用独立整理的比较资料。
+前端采用 HTML、CSS 和原生 JavaScript，使用 D3 Geo 和 Natural Earth 地图数据绘制可交互地球。首页支持桌面封面倾斜和页面转场，移动端可以直接点按封面。法域比较使用独立整理的比较资料。[法域比较视图](https://a1c65757face2adde.app.workbuddy.host/atlas.html?sharecode=SBKXXKLDFP)
 
 ## 本地运行
 
@@ -25,7 +25,9 @@ python3 collector/collect.py report
 
 ## 数据如何进入网页
 
-采集器从官方入口读取元数据，通过原文链接和内容哈希去重，用关键词将候选记录关联到一个或多个专题。审核环节核对官方原文、日期和中文表述。审核通过的记录导出为静态快照，随网站版本发布。
+采集器从官方入口读取元数据，通过原文链接和内容哈希去重，用关键词将候选记录关联到一个或多个专题。审核环节核对官方原文、日期和中文表述。通过审核的记录同步到仓库的 [公开资讯快照](dist/collected.js)。
+
+打开 WorkBuddy 站点时，网页会读取仓库主分支上的资讯快照。页面保持打开且可见时，每五分钟检查一次。连接暂时失败时，页面继续展示最近成功载入的版本或随站部署的快照。
 
 | 位置 | 内容 |
 | --- | --- |

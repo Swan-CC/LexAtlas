@@ -266,6 +266,21 @@ window.lexCollected = [
     "collectedOn": "2026-12-10"
   },
   {
+    "id": "collected-c68da3155022dee23652",
+    "fields": [
+      "ai",
+      "compliance"
+    ],
+    "title": "江苏公布四款新增备案的生成式人工智能服务",
+    "summary": "江苏网信办公布，截至 12 月 8 日新增 4 款已完成备案的生成式人工智能服务，累计 129 款。公告重申已上线产品应公示所用模型及备案号，并按要求添加生成合成内容标识。",
+    "jur": "cn",
+    "publisher": "江苏省互联网信息办公室",
+    "date": "2026-12-08",
+    "kind": "监管执法",
+    "url": "https://www.jswx.gov.cn/fwhd/tzgg/202612/t20261208_1377683.shtml",
+    "collectedOn": "2026-12-10"
+  },
+  {
     "id": "collected-e0aa301d3b64b2d7d3ac",
     "fields": [
       "compliance",
@@ -339,4 +354,4 @@ window.lexCollected = [
     "collectedOn": "2026-12-09"
   }
 ];
-window.lexCollectedRevision = "2026-12-10T06:58:59.284582+00:00";
+window.lexCollectedRevision = "2026-12-10T07:06:28.897245+00:00";

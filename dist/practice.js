@@ -202,19 +202,23 @@ window.lexPractices = (() => {
       recordIds: [],
     },
   ];
-  return practices.map((practice) => {
-    const editorial = library
-      .filter(
-        (r) =>
-          practice.topics.includes(r.topic) ||
-          practice.recordIds.includes(r.id),
+  const editions = practices.map((practice) => ({
+    practice,
+    editorial: library.filter(
+      (r) => practice.topics.includes(r.topic) || practice.recordIds.includes(r.id),
+    ),
+  }));
+  function applyEdition(collected) {
+    for (const { practice, editorial } of editions) {
+      const urls = new Set(editorial.map((r) => r.url));
+      const matches = collected.filter(
+        (r) => r.fields.includes(practice.id) && !urls.has(r.url),
       );
-    const urls = new Set(editorial.map((r) => r.url));
-    const collected = (window.lexCollected || []).filter(
-      (r) => r.fields.includes(practice.id) && !urls.has(r.url),
-    );
-    const records = [...editorial, ...collected]
-      .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-    return { ...practice, records };
-  });
+      practice.records = [...editorial, ...matches]
+        .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+    }
+  }
+  applyEdition(window.lexCollected || []);
+  window.addEventListener("lexatlas-edition", () => applyEdition(window.lexCollected));
+  return practices;
 })();

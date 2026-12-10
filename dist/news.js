@@ -45,6 +45,10 @@ window.LexNews = (() => {
     官方指引: "监管动态",
     政策咨询: "监管动态",
     官方资料: "监管动态",
+    监管执法: "监管动态",
+    商业交易: "监管动态",
+    实务解读: "监管动态",
+    研究报告: "学术前沿",
   };
   const $ = (selector) => document.querySelector(selector),
     nativeNames = new Intl.DisplayNames(["zh-CN"], {
@@ -84,6 +88,7 @@ window.LexNews = (() => {
     reveals = null,
     timer = 0,
     records = [],
+    activeField = null,
     items = [],
     keys = [],
     jur = "",
@@ -297,6 +302,7 @@ window.LexNews = (() => {
     });
   }
   function close() {
+    activeField = null;
     token++;
     clearTimeout(timer);
     document.removeEventListener("visibilitychange", onVisible);
@@ -311,6 +317,7 @@ window.LexNews = (() => {
   }
   async function open(field) {
     close();
+    activeField = field;
     const request = token;
     jur = "";
     type = "全部";
@@ -374,5 +381,10 @@ window.LexNews = (() => {
     }
   }
   $("#today-stamp").onchange = () => { if (globe) updateDay(); };
+  window.addEventListener("lexatlas-edition", () => {
+    if (!globe || !activeField) return;
+    records = activeField.records;
+    updateDay();
+  });
   return { open, close };
 })();

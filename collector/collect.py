@@ -20,6 +20,12 @@ ROOT = HERE.parent
 DB = Path(os.environ.get("LEXATLAS_DB", str(ROOT / ".local" / "news.sqlite3")))
 SHANGHAI = timezone(timedelta(hours=8))
 ADAPTERS = {"fr": federal_register, "cellar": cellar, "policy_leads": policy_leads}
+DAILY_EDITION = "verified_daily"
+EDITION_HOSTS = (
+    "gov.cn", "gov.uk", "govinfo.gov", "treasury.gov", "nist.gov", "ftc.gov",
+    "sec.gov", "europa.eu", "service.gov.uk", "courts.go.jp", "go.jp", "go.kr",
+    "legislation.gov.au", "accc.gov.au", "gc.ca", "sfc.hk", "mas.gov.sg", "wipo.int",
+)
 
 
 def now():
@@ -184,26 +190,83 @@ def review_policy_lead(db, data):
                    evidence=original+" | "+lead["url"]+" | "+data["evidence"]))
 
 
-def export(db):
+def import_verified_edition(db, entries):
+    """Import original-source records that were individually verified for publication."""
+    if not isinstance(entries, list):
+        raise ValueError("每日审稿必须是 JSON 条目数组")
+    db.execute("INSERT OR IGNORE INTO source(id,name,endpoint,policy,enabled) VALUES(?,?,?,?,0)",
+               (DAILY_EDITION, "每日公开资讯审稿", "", "逐条核对官方原文后录入"))
+    changed = 0
+    for entry in entries:
+        link = canonical(entry["url"])
+        host = urlsplit(link).hostname
+        if not any(host == domain or host.endswith("." + domain) for domain in EDITION_HOSTS):
+            raise ValueError("原文来源尚未加入允许发布的官方域名：" + host)
+        published = date.fromisoformat(entry["published"])
+        effective = entry.get("effective")
+        today = datetime.now(SHANGHAI).date()
+        if published > today or (effective and date.fromisoformat(effective).isoformat() != effective):
+            raise ValueError("原文发布日期或适用日期无效")
+        for field in ("identifier", "publisher", "legal_status", "evidence"):
+            if not isinstance(entry[field], str) or not entry[field].strip():
+                raise ValueError("缺少已核验的字段：" + field)
+        if entry["review"] != "approved" or not re.fullmatch(r"[a-z]{2}", entry["jurisdiction"]):
+            raise ValueError("仅可导入审核通过且法域已核实的记录")
+        identifier = entry["identifier"].strip()
+        item = db.execute("SELECT * FROM item WHERE url=?", (link,)).fetchone()
+        if not item and host.endswith("govinfo.gov"):
+            number = re.fullmatch(r"/content/pkg/FR-\d{4}-\d\d-\d\d/(?:html|pdf)/(\d{4}-\d+)\.(?:htm|pdf)", urlsplit(link).path)
+            if number and number[1] == identifier:
+                item = db.execute("SELECT * FROM item WHERE jurisdiction='us' AND identifier=? AND source_id IN ('fr','sec','ftc')",
+                                  (identifier,)).fetchone()
+        if not item:
+            item = db.execute("SELECT * FROM item WHERE source_id=? AND jurisdiction=? AND publisher=? AND identifier=?",
+                              (DAILY_EDITION, entry["jurisdiction"], entry["publisher"], identifier)).fetchone()
+        if item and (item["published"][:10] != published.isoformat() or item["jurisdiction"] != entry["jurisdiction"]):
+            raise ValueError("已有记录与审核的日期或法域冲突：" + identifier)
+
+        if not item:
+            digest = hashlib.sha256(json.dumps([link, identifier, published.isoformat()], ensure_ascii=False).encode()).hexdigest()
+            item_id = db.execute("""INSERT INTO item(source_id,url,digest,title,published,publisher,jurisdiction,
+                                identifier,legal_status,effective,collected_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                                 (DAILY_EDITION, link, digest, entry["title_zh"], published.isoformat(), entry["publisher"],
+                                  entry["jurisdiction"], identifier, entry["legal_status"], effective, now())).lastrowid
+        else:
+            item_id, digest = item["id"], item["digest"]
+        if item and item["review"] == "approved":
+            old_topics = {r[0] for r in db.execute("SELECT topic FROM item_topic WHERE item_id=?", (item_id,))}
+            if old_topics == set(entry["topics"]) and all(item[key] == entry[key] for key in ("title_zh", "summary_zh", "key_points", "kind", "legal_status")) and item["effective"] == effective:
+                continue
+        db.execute("UPDATE item SET legal_status=?,effective=? WHERE id=?", (entry["legal_status"], effective, item_id))
+        db.execute("INSERT OR IGNORE INTO item_source VALUES(?,?)", (item_id, DAILY_EDITION))
+        review(db, dict(entry, id=item_id, digest=digest, evidence=link + " | " + entry["evidence"]))
+        changed += 1
+    return changed
+
+
+def export(db, out=ROOT / "dist/collected.js"):
     records = []
     for row in db.execute("SELECT * FROM item WHERE review='approved' ORDER BY published DESC,url"):
         topics = [r[0] for r in db.execute("SELECT topic FROM item_topic WHERE item_id=? ORDER BY topic",(row["id"],))]
         records.append(dict(id="collected-"+hashlib.sha256(row["url"].encode()).hexdigest()[:20],
                             fields=topics,title=row["title_zh"],summary=row["summary_zh"],jur=row["jurisdiction"],
                             publisher=row["publisher"],date=row["published"][:10],kind=row["kind"],url=row["url"],
-                            collectedOn=datetime.fromisoformat(row["collected_at"]).astimezone(SHANGHAI).date().isoformat()))
-    body = "window.lexCollected = " + json.dumps(records, ensure_ascii=False, indent=2).replace("<","\\u003c") + ";\n"
-    out = ROOT / "dist/collected.js"
-    if not out.exists() or out.read_text() != body:
-        with tempfile.NamedTemporaryFile(dir=out.parent, mode="w", delete=False) as tmp:
-            tmp.write(body)
+                            collectedOn=datetime.fromisoformat(row["reviewed_at"] or row["collected_at"])
+                                .astimezone(SHANGHAI).date().isoformat()))
+    data = "window.lexCollected = " + json.dumps(records, ensure_ascii=False, indent=2).replace("<","\\u003c") + ";\n"
+    previous = out.read_text(encoding="utf-8") if out.exists() else ""
+    if not previous.startswith(data + "window.lexCollectedRevision = "):
+        revision = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+        with tempfile.NamedTemporaryFile(dir=out.parent, mode="w", encoding="utf-8", delete=False) as tmp:
+            tmp.write(data + "window.lexCollectedRevision = " + json.dumps(revision) + ";\n")
         os.chmod(tmp.name, 0o644)
-        os.replace(tmp.name,out)
+        os.replace(tmp.name, out)
     return len(records)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot", type=Path, default=ROOT / "dist/collected.js")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("collect").add_argument("--source", choices=SOURCES)
     sub.add_parser("report")
@@ -212,6 +275,7 @@ def main():
     sub.add_parser("review-lead").add_argument("file",type=Path)
     sub.add_parser("show").add_argument("id",type=int)
     sub.add_parser("review").add_argument("file",type=Path)
+    sub.add_parser("import-verified-edition").add_argument("file", type=Path)
     sub.add_parser("export")
     args = parser.parse_args()
     DB.parent.mkdir(parents=True, exist_ok=True)
@@ -228,7 +292,7 @@ def main():
         if args.command=="collect":
             for key in ([args.source] if args.source else SOURCES):
                 harvest(db,key,datetime.now(SHANGHAI).date())
-            export(db)
+            export(db, args.snapshot)
         elif args.command=="show":
             print(json.dumps(enrichment_input(db,args.id),ensure_ascii=False,indent=2))
         elif args.command=="leads":
@@ -244,13 +308,17 @@ def main():
                 ON r.id=(SELECT max(id) FROM run WHERE source_id=s.id) ORDER BY s.id"""):
                 print(json.dumps(dict(row),ensure_ascii=False))
         else:
+            if args.command=="import-verified-edition":
+                with db:
+                    changed = import_verified_edition(db, json.loads(args.file.read_text(encoding="utf-8")))
+                print("每日审稿写入", changed)
             if args.command=="review-lead":
                 with db:
                     review_policy_lead(db,json.loads(args.file.read_text()))
             if args.command=="review":
                 with db:
                     review(db,json.loads(args.file.read_text()))
-            print("公开快照记录数",export(db))
+            print("公开快照记录数", export(db, args.snapshot))
 
 
 if __name__ == "__main__":

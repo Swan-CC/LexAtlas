@@ -38,6 +38,16 @@ python3 collector/collect.py show 478
 
 公开站是静态发布。审核结束后，把最新 dist 和对应源码版本用现有 Sites 项目保存并发布，原分享地址会显示新版本。数据库、候选原文、访问日志和任何后端配置都不进入 dist。数据库存于本机，应定期备份；如需迁往 Supabase，可将 schema 映射为 PostgreSQL，然后迁移数据和后台写入逻辑。当前无 Supabase 账户或密钥依赖。
 
+## 每日资讯同步
+
+从每日采集稿中筛出已阅读官方全文并核实要素的记录，将中文摘要、来源和审核依据写入本机 JSON。`import-verified-edition` 以事务导入，重复执行同一批记录不会重发，同一联邦公报的联邦公报链接和 GovInfo 刊本会合并。
+
+```sh
+python3 collector/collect.py import-verified-edition /path/to/verified-edition.json
+```
+
+条目使用 `identifier`、`url`、`published`、`jurisdiction`、`publisher`、`legal_status`、可选的 `effective`、`title_zh`、`summary_zh`、`key_points`、`kind`、`topics`、`review` 和 `evidence`。只有通过审核的公开记录会写入 `dist/collected.js`，`collectedOn` 为通过审核而加入图鉴的北京时间日期。首次上线含 `live-news.js` 的前端之后，只需同步仓库里的公开快照。打开网站会检查新快照，打开的页面每五分钟检查一次。访问不到资料源时，页面使用站点随附或本次浏览已加载的版本。
+
 ## 每六小时运行
 
 macOS 执行 `python3 collector/install_schedule.py` 安装或更新用户 LaunchAgent。每天按系统时区 00:00、06:00、12:00、18:00 启动，当前时区为上海。需要用户会话和联网。系统休眠错过的日历触发通常在唤醒后合并运行，关机期间无法采集，下次成功时按游标补取。更换项目路径后需重新安装。

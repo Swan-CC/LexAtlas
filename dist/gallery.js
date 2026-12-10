@@ -725,6 +725,11 @@
     theme();
   };
   theme();
+  window.addEventListener("lexatlas-edition", () => {
+    faces.forEach((face, index) => {
+      face.querySelector(".record-count").textContent = fields[index].records.length + " 篇";
+    });
+  });
   metadata(initial);
   measure();
   settle(false);

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f0f0ee" />
+    <title>LexAtlas · 选择法律领域</title>
+    <meta name="description" content="上下滚动图册，选择你想探索的法律领域。" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ink.css" />
+    <link rel="stylesheet" href="gallery.css?v=paper-2" />
+    <link rel="stylesheet" href="news.css?v=period-1" />
+    <script defer src="copyright.js"></script>
+    <script defer src="topics.js"></script>
+    <script defer src="news-items.js"></script>
+    <script defer src="collected.js"></script>
+    <script defer src="practice.js?v=daily-1"></script>
+    <script defer src="news.js?v=period-2"></script>
+    <script defer src="gallery.js?v=daily-1"></script>
+    <script defer src="live-news.js"></script>
+  </head>
+  <body>
+    <div class="gallery" id="gallery">
+      <header class="mast">
+        <a class="brand" href="#field/company" aria-label="LexAtlas 首页"
+          >LEXATLAS</a
+        >
+        <nav aria-label="首页导航">
+          <div id="menu-tabs" class="dot-track">
+            <button
+              data-open="index"
+              aria-controls="panel"
+              aria-expanded="false"
+              aria-current="true"
+            >
+              领域
+            </button>
+            <button
+              data-open="about"
+              aria-controls="panel"
+              aria-expanded="false"
+            >
+              关于
+            </button>
+            <button
+              data-open="selected"
+              aria-controls="panel"
+              aria-expanded="false"
+            >
+              已选
+            </button>
+            <i class="traveller" aria-hidden="true"></i>
+          </div>
+          <button
+            class="icon-btn"
+            id="theme"
+            aria-label="切换深色模式"
+            aria-pressed="false"
+          ></button>
+        </nav>
+      </header>
+      <nav class="field-strip" aria-label="切换法律领域">
+        <div id="field-tabs" class="dot-track">
+          <i class="traveller" aria-hidden="true"></i>
+        </div>
+      </nav>
+      <main id="stage" aria-label="法律领域转鼓">
+        <div class="drum" id="drum"></div>
+        <nav id="rail" class="rail" aria-label="按领域跳转"></nav>
+        <div id="ribbon" class="ribbon" aria-hidden="true"></div>
+        <h1 id="heading" class="sr"></h1>
+      </main>
+      <footer>
+        <span id="caption"></span
+        ><button id="scroll-next" aria-label="浏览下一个领域">
+          <i></i>滚动浏览</button
+        ><span id="folio"></span>
+      </footer>
+      <div id="selection-toast" role="status" aria-live="polite"></div>
+    </div>
+    <main id="detail" class="detail" hidden>
+      <section class="wine-hero" id="atlas-top" aria-labelledby="detail-title">
+        <header class="wine-mast">
+          <a
+            class="home-link"
+            id="return-field"
+            data-home
+            href="#field/company"
+            aria-label="返回首页"
+          >
+            <span class="brand" lang="en">LexAtlas</span>
+            <span class="home-caption"
+              ><span aria-hidden="true">←</span> 返回首页</span
+            >
+          </a>
+          <nav class="practice-nav" aria-label="切换业务领域">
+            <div id="detail-fields" class="practice-links"></div>
+            <select id="practice-picker" aria-label="切换业务领域"></select>
+          </nav>
+          <select class="today-stamp" id="today-stamp" aria-label="按北京时间筛选收录日期">
+            <option value="1">今日</option>
+            <option value="3">近三天</option>
+            <option value="7">近一周</option>
+            <option value="0">全部日期</option>
+          </select>
+        </header>
+        <figure class="wire-stage">
+          <canvas
+            id="news-globe"
+            tabindex="0"
+            aria-label="互动地球。拖动旋转，点击国家查看资讯；方向键旋转，回车查看中心位置的资讯。"
+          ></canvas>
+          <span
+            class="globe-coordinate"
+            id="globe-coordinate"
+            aria-label="地球中心经纬度"
+          ></span>
+          <button type="button" id="globe-motion" data-running="true">
+            暂停自转
+          </button>
+          <output id="globe-tooltip" hidden></output>
+        </figure>
+        <div class="hero-caption">
+          <p class="hero-edition">(<time id="map-day"></time>)</p>
+          <h1 id="detail-title" tabindex="-1">
+            <span id="detail-zh" lang="zh-CN"></span
+            ><span id="detail-en" lang="en"></span>
+          </h1>
+          <dl class="field-stats">
+            <div>
+              <dt id="period-label" title="按北京时间统计所选期间加入图册的文献">
+                今日收录文献
+              </dt>
+              <dd><span id="today-count">—</span><small> 篇</small></dd>
+            </div>
+            <div>
+              <dt>
+                <i class="coverage-swatch" aria-hidden="true"></i>已收录法域
+              </dt>
+              <dd>
+                <details id="covered-jurs">
+                  <summary aria-label="查看已收录法域">
+                    <span id="coverage-count">—</span>
+                  </summary>
+                  <div
+                    id="jur-shortcuts"
+                    role="group"
+                    aria-label="选择法域查看资讯"
+                  ></div>
+                </details>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <div class="hero-guide">
+          <span class="gesture-hint">拖动旋转 · 点国家看资讯</span>
+          <button class="read-down" data-feed="全部">
+            浏览资讯 <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+      </section>
+      <section
+        class="wine-notes"
+        id="news-section"
+        aria-labelledby="feed-heading"
+      >
+        <a id="end-return" data-home class="notes-home" href="#field/company"
+          ><span aria-hidden="true">←</span> 返回首页</a
+        >
+        <div class="notes-mast reveal-block">
+          <h2 class="reveal-cut" tabindex="-1" id="feed-heading">
+            <span id="feed-title" class="rise">全球法规与资讯</span>
+          </h2>
+        </div>
+        <div class="notes-controls">
+          <div
+            class="dot-track"
+            id="news-types"
+            role="group"
+            aria-label="按资讯类型筛选"
+          ></div>
+          <label class="jur-select"
+            >法域
+            <select id="jur-select" aria-label="选择法域"></select
+          ></label>
+        </div>
+        <div class="notes-info">
+          <span role="status" id="feed-count">正在载入资讯…</span
+          ><span>按资料日期排序</span>
+        </div>
+        <div id="news-list"></div>
+        <div class="notes-end">
+          <button id="back-to-globe">回到地球 ↑</button>
+        </div>
+      </section>
+    </main>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div id="panel-content"></div>
+    </dialog>
+    <noscript>请启用 JavaScript 以滚动选择法律领域。</noscript>
+  </body>
+</html>

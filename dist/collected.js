@@ -1,5 +1,155 @@
 window.lexCollected = [
   {
+    "id": "collected-cb02b48d64dd754c158f",
+    "fields": [
+      "disputes",
+      "labor"
+    ],
+    "title": "英国就业上诉法庭撤销一项未经适当预告作出的劳动裁判",
+    "summary": "法庭在 Barts Health NHS Trust 一案中认定，原审未适当通知当事人将在初步案件管理听证中处理逾期答辩，却拒绝延期并作出裁判，构成法律错误。上诉法庭撤销相关裁判及命令。",
+    "jur": "gb",
+    "publisher": "英国就业上诉法庭",
+    "date": "2026-12-10",
+    "kind": "司法案例",
+    "url": "https://assets.publishing.service.gov.uk/media/6b1a845232c9f5eec411ed15/Barts_Health_NHS_Trust_v_Ripa_Begum__2026__EAT_194.pdf",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-a1fb79cb75a68891bd58",
+    "fields": [
+      "competition",
+      "compliance",
+      "privacy"
+    ],
+    "title": "欧盟法院发布 Meta 竞争调查信息请求两案的裁判消息",
+    "summary": "欧盟法院新闻稿通报，法院驳回 Meta 对两项调查信息请求的上诉。通报说明，所请求资料需要与涉嫌违法行为有足够关联，收集含个人信息或保密通讯的资料时应有相应保障。",
+    "jur": "eu",
+    "publisher": "欧盟法院新闻与信息处",
+    "date": "2026-12-10",
+    "kind": "实务解读",
+    "url": "https://curia.europa.eu/site/upload/docs/application/pdf/2026-12/cp260178en.pdf",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-1bfeb69cd86530a9a714",
+    "fields": [
+      "ai",
+      "compliance",
+      "finance"
+    ],
+    "title": "美国金融稳定监督委员会通报非银行金融公司认定指引表决",
+    "summary": "美国财政部发布会议通报，金融稳定监督委员会投票通过非银行金融公司指定认定的最终解释性指引，并撤销 2023 年金融稳定风险分析框架。通报还记录成员机构关于超智能、第三方风险和网络保险的工作汇报。",
+    "jur": "us",
+    "publisher": "美国财政部（金融稳定监督委员会会议通报）",
+    "date": "2026-12-10",
+    "kind": "实务解读",
+    "url": "https://home.treasury.gov/system/files/261/FSOC_20261210_Readout.pdf",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-89705d68e9c37e61c306",
+    "fields": [
+      "disputes"
+    ],
+    "title": "欧盟法院界定《卢加诺第二公约》执行地专属管辖的范围",
+    "summary": "欧盟法院就爱尔兰最高法院提出的问题作出先决裁判。在该案情形下，公司前董事请求确认其对相当于公司应付诉讼费用的损失不负个人侵权责任，该请求不属于公约规定的判决执行事项。",
+    "jur": "eu",
+    "publisher": "欧盟法院",
+    "date": "2026-12-10",
+    "kind": "司法案例",
+    "url": "https://juris.curia.europa.eu/juris/document/document.jsf?docid=318066&doclang=EN&mode=req&pageIndex=0&part=1",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-05f30e2f697a9adc17f0",
+    "fields": [
+      "compliance",
+      "intl"
+    ],
+    "title": "美国 OFAC 修订委内瑞拉 PDVSA 债券通用许可证",
+    "summary": "第 5BB 号通用许可证自 12 月 10 日替代第 5AA 号。对 PDVSA 2020 年期 8.5% 债券的特定交易、融资及其他业务授权自 2027 年 1 月 22 日起适用，许可证保留其他制裁禁令。",
+    "jur": "us",
+    "publisher": "美国财政部外国资产控制办公室（OFAC）",
+    "date": "2026-12-10",
+    "kind": "监管执法",
+    "url": "https://ofac.treasury.gov/media/937406/download?inline=",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-f4e13e28148f52eaa4fe",
+    "fields": [
+      "compliance",
+      "intl"
+    ],
+    "title": "美国 OFAC 更新反恐制裁名单",
+    "summary": "OFAC 公告新增两项特别指定国民名单指定，并更新一项既有指定的资料。变更列于官方行动记录的制裁名单部分。",
+    "jur": "us",
+    "publisher": "美国财政部外国资产控制办公室（OFAC）",
+    "date": "2026-12-10",
+    "kind": "监管执法",
+    "url": "https://ofac.treasury.gov/recent-actions/20261210",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-786a9ab6474b80ef245a",
+    "fields": [
+      "compliance",
+      "copyright"
+    ],
+    "title": "国家知识产权局公开一项吊销专利代理机构执业许可证的决定",
+    "summary": "国家知识产权局在 11 月 23 日作出决定，因资格证挂靠等行为吊销北京专淘淘知识产权代理有限公司的执业许可证，并将其认定为失信主体。决定书于 12 月 10 日公开。",
+    "jur": "cn",
+    "publisher": "国家知识产权局",
+    "date": "2026-12-10",
+    "kind": "监管执法",
+    "url": "https://www.cnipa.gov.cn/art/2026/12/10/art_547_209630.html?xxgkhide=1",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-38d8dc0aab141c6ad66c",
+    "fields": [
+      "capital",
+      "compliance"
+    ],
+    "title": "美国 SEC 启动对 FINRA 投资者保护规则提案的审查程序",
+    "summary": "联邦公报刊登 FINRA 规则提案的部分修订及 SEC 启动审查程序的通知。提案涉及延长部分临时冻结安排，以及新增针对涉嫌欺诈的交易或拨付的暂缓规则。公众意见截止 12 月 31 日。",
+    "jur": "us",
+    "publisher": "美国证券交易委员会（SEC）",
+    "date": "2026-12-10",
+    "kind": "立法动态",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-10/html/2026-25019.htm",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-f0f897b94ad68fb9ed49",
+    "fields": [
+      "capital"
+    ],
+    "title": "美国 SEC 暂缓执行一项 NYSE American 上市规则批准令",
+    "summary": "SEC 于 12 月 8 日作出暂缓命令，暂停其此前批准修订 NYSE American 公司指南第 1003 和 1009 节的命令，直至相关司法审查结束。联邦公报于 12 月 10 日刊登暂缓命令。",
+    "jur": "us",
+    "publisher": "美国证券交易委员会（SEC）",
+    "date": "2026-12-10",
+    "kind": "监管执法",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-10/html/2026-25102.htm",
+    "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-acaca16f997886ce2de6",
+    "fields": [
+      "compliance",
+      "privacy"
+    ],
+    "title": "加拿大隐私监管机构完成对 PowerSchool 安全整改承诺的跟进",
+    "summary": "加拿大隐私专员办公室公告称，PowerSchool 在数据泄露事件后提交记录，证明已履行 2025 年承诺书中的安全整改事项。办公室据此结束本次跟进。",
+    "jur": "ca",
+    "publisher": "加拿大隐私专员办公室（OPC）",
+    "date": "2026-12-10",
+    "kind": "监管执法",
+    "url": "https://www.priv.gc.ca/en/opc-news/news-and-announcements/2026/nr-c_261210/",
+    "collectedOn": "2026-12-11"
+  },
+  {
     "id": "collected-92e10ba010f6dc308b88",
     "fields": [
       "disputes",
@@ -354,4 +504,4 @@ window.lexCollected = [
     "collectedOn": "2026-12-09"
   }
 ];
-window.lexCollectedRevision = "2026-12-10T07:06:28.897245+00:00";
+window.lexCollectedRevision = "2026-12-11T07:35:28.867002+00:00";

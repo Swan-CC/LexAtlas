@@ -72,6 +72,11 @@ def federal_register(client, source, start, end):
             raise ValueError("分页重复或超过本轮上限，保留上次成功游标")
         seen.add(url)
         page = json.loads(client.get(url))
+        # An empty agency query can omit results entirely. Never accept
+        # an incomplete continuation page or a generic error as an empty feed.
+        if (len(seen) == 1 and set(page) == {"description", "count"}
+                and type(page["count"]) is int and page["count"] == 0 and page["description"]):
+            return
         if not isinstance(page.get("results"), list):
             raise ValueError("API 未返回 results 数组")
         for row in page["results"]:

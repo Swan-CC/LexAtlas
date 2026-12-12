@@ -2,6 +2,10 @@
 
 现有专题页和交互地图读取 `dist/collected.js`。程序只将审核通过的中文标题、摘要、原始日期、机构、法域、类型、专题和官方链接导出到这个文件。历史编辑稿仍在原资料集中。法域比较使用其独立资料集，采集程序没有向比较栏写入法律结论的入口。
 
+## 日常入口
+
+按[每日采集、审稿和发布流程](WORKFLOW.md)操作。运行 `python3 collector/intake.py` 生成本机清单，审核后由 `publish.py` 负责预检、发布和验证。下面的低层命令供单条维护和排查问题时使用。
+
 ## 运行与审核
 
 在 lexatlas 仓库根目录执行。Python 3.9 或以上，当前使用 macOS，依赖全部来自标准库。
@@ -34,11 +38,11 @@ python3 collector/collect.py show 478
 }
 ```
 
-执行 `python3 collector/collect.py review review.json`。退回使用同一 id 和 digest，review 填 rejected，evidence 写原因。审核记录保存在 review_log。审核和采集均会重新生成公开快照。编辑可用 `python3 collector/collect.py export` 单独导出。未来翻译服务可读取 show 的 JSON，将译稿交给上述审核流程；当前没有配置或调用任何模型。法域比较所依据的法条、判例需另行核验。
+执行 `python3 collector/collect.py review review.json`。退回使用同一 id 和 digest，review 填 rejected，evidence 写原因。审核记录保存在 review_log。低层审核命令会重新生成公开快照。定时采集只更新本地数据库。编辑可用 `python3 collector/collect.py export` 单独导出。未来翻译服务可读取 show 的 JSON，将译稿交给上述审核流程；采集脚本不调用外部模型服务。法域比较所依据的法条、判例需另行核验。
 
-公开站是静态发布。审核结束后，把最新 dist 和对应源码版本用现有 Sites 项目保存并发布，原分享地址会显示新版本。数据库、候选原文、访问日志和任何后端配置都不进入 dist。数据库存于本机，应定期备份；如需迁往 Supabase，可将 schema 映射为 PostgreSQL，然后迁移数据和后台写入逻辑。当前无 Supabase 账户或密钥依赖。
+公开站采用静态托管。WorkBuddy 从 main 加载公开资讯，GitHub Pages 另行同步 gh-pages。数据库、候选原文、访问日志和任何后端配置都不进入 dist。数据库存于本机，应定期备份；如需迁往 Supabase，可将 schema 映射为 PostgreSQL，然后迁移数据和后台写入逻辑。当前无 Supabase 账户或密钥依赖。
 
-## 每日资讯同步
+## 低层批量导入（仅用于维护）
 
 从每日采集稿中筛出已阅读官方全文并核实要素的记录，将中文摘要、来源和审核依据写入本机 JSON。`import-verified-edition` 以事务导入，重复执行同一批记录不会重发，同一联邦公报的联邦公报链接和 GovInfo 刊本会合并。
 
@@ -57,7 +61,7 @@ launchctl print gui/$(id -u)/org.lexatlas.public-news
 launchctl kickstart gui/$(id -u)/org.lexatlas.public-news
 ```
 
-来源级错误在 SQLite 的 run 表和 report 中。调度器本身的启动错误记录在 `.local/schedule-errors.log`。来源目录、证据入口和规则见 sources.py。source.enabled=0 可以暂停单一来源；有权限疑问的来源另有代码级停用原因，需取得依据并测通真实数据结构后才可启用。
+来源级错误在 SQLite 的 run 表和 report 中。调度器本身的启动错误记录在 `.local/schedule-errors.log`。来源目录、证据入口和规则见 sources.py 和 discovery.py。source.enabled=0 可以暂停单一来源；有权限疑问的来源另有代码级停用原因，需取得依据并测通真实数据结构后才可启用。
 
 ## 第一批来源审查（2026-12-09）
 
@@ -71,7 +75,7 @@ launchctl kickstart gui/$(id -u)/org.lexatlas.public-news
 | [FTC 官方 RSS 目录](https://www.ftc.gov/news-events/stay-connected/ftc-rss-feeds) | 官方所列新闻稿 feed 实测 HTTP 404。参考[网站内容政策](https://www.ftc.gov/policy-notices/website-policy)，不转抓正文；后续正常轮次重查。 |
 | [EUR-Lex 订阅说明](https://eur-lex.europa.eu/content/help/search/predefined-rss.html) | 当前环境返回访问验证，robots 为 HTTP 202，没有取得可验证的实时 feed。暂缓，不推测入口。 |
 
-暂缓来源每轮记录原因，不重复请求受限内容。其他国家及机构尚未启用。正式公开的核验样例是[美国政府出版局正式刊本 2026-24792](https://www.govinfo.gov/content/pkg/FR-2026-12-07/html/2026-24792.htm)。
+暂缓来源每轮记录原因，不重复请求受限内容。新增的英国与期刊渠道见[每日流程](WORKFLOW.md)。正式公开的核验样例是[美国政府出版局正式刊本 2026-24792](https://www.govinfo.gov/content/pkg/FR-2026-12-07/html/2026-24792.htm)。
 
 ## 免费替代入口复测（2026-12-09，替代上表的当前状态）
 

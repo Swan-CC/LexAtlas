@@ -33,3 +33,9 @@ CREATE TABLE IF NOT EXISTS policy_lead (
  url TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES source(id),
  title TEXT NOT NULL, listed_on TEXT NOT NULL, found_at TEXT NOT NULL
 );
+
+-- A URL may surface under several queries. These hits never enter item or export directly.
+CREATE TABLE IF NOT EXISTS discovery (
+ source_id TEXT NOT NULL REFERENCES source(id), url TEXT NOT NULL, payload TEXT NOT NULL,
+ index_day TEXT, changed_at TEXT NOT NULL, PRIMARY KEY(source_id,url)
+);

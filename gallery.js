@@ -325,7 +325,7 @@
     syncFieldFilter(true);
     $("#heading").textContent = f.zh + " · " + f.en;
     $("#caption").textContent = f.caption;
-    $("#folio").textContent = "全球法律图鉴 · " + number(i) + " / " + count;
+    $("#folio").textContent = "全球法律图鉴 · 每周一更新 · " + number(i) + " / " + count;
     ticks.forEach((t, k) => t.setAttribute("aria-current", String(i === k)));
   }
   function measure() {
@@ -675,7 +675,8 @@
       });
     } else if (name === "about") {
       body.innerHTML =
-        "<p>LexAtlas 全球法律图鉴收录 12 个法律研究领域。滚动鼠标、上下滑动，或使用方向键翻看封面。点击封面即可进入对应领域。</p>";
+        "<p>LexAtlas 全球法律图鉴涵盖 12 个法律领域，每周一更新。滚动鼠标、上下滑动，或使用方向键翻看封面。点击封面即可进入对应领域。</p>" +
+        "<p>专题按北京时间的收录周次筛选，周一至周日为一周。每条资讯标注原文发布日期。</p>";
     } else {
       const f = fields.find((f) => f.id === selected);
       body.innerHTML = f

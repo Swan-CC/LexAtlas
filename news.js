@@ -127,34 +127,35 @@ window.LexNews = (() => {
   });
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const scrollStyle = () => (reduced.matches ? "instant" : "smooth");
-  function updateDay() {
+  function updatePeriod() {
     clearTimeout(timer);
     const today = dayFormatter.format(new Date());
     const picker = $("#today-stamp");
-    const days = Number(picker.value);
-    const start = dayFormatter.format(Date.parse(today + "T00:00:00+08:00") - (days - 1) * 86400000);
-    items = days ? records.filter(r => r.collectedOn >= start && r.collectedOn <= today) : records;
+    // Calendar weeks in Shanghai, independent of the visitor's local time zone.
+    const day = 86400000;
+    const midnight = Date.parse(today + "T00:00:00+08:00");
+    const weekday = (new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7;
+    const monday = midnight - weekday * day;
+    const previous = picker.value === "previous";
+    const all = picker.value === "0";
+    const start = dayFormatter.format(monday - (previous ? 7 : picker.value === "four" ? 21 : 0) * day);
+    const end = dayFormatter.format(monday + (previous ? -1 : 6) * day);
+    items = all ? records : records.filter(r =>
+      r.collectedOn >= start && r.collectedOn <= end && r.collectedOn <= today
+    );
     keys = [...new Set(items.map(r => r.jur))].sort((a, b) =>
       countryName(a).localeCompare(countryName(b), "zh-CN"),
     );
     if (!keys.includes(jur)) jur = "";
-    picker.options[0].textContent = "今日 · " + today.slice(5).replace("-", ".");
-    const label = days === 1 ? "今日" : days ? picker.selectedOptions[0].textContent : "全部";
+    const label = all ? "全部" : picker.selectedOptions[0].textContent;
     $("#period-label").textContent = label + "收录文献";
     $("#today-count").textContent = items.length;
-    const time = $("#map-day");
-    time.dateTime = today;
-    time.textContent = today.replaceAll("-", ".");
+    const until = start.slice(0, 4) === end.slice(0, 4) ? end.slice(5) : end;
+    $("#map-day").textContent = all ? "全部日期" : (start + " – " + until).replaceAll("-", ".");
     renderJur();
     renderNews();
     updateCoverage();
-    timer = setTimeout(
-      updateDay,
-      Math.max(
-        100,
-        Date.parse(today + "T00:00:00+08:00") + 86400000 - Date.now() + 100,
-      ),
-    );
+    timer = setTimeout(updatePeriod, Math.max(100, monday + 7 * day - Date.now() + 100));
   }
   function updateCoverage() {
     globe.highlight(
@@ -181,7 +182,7 @@ window.LexNews = (() => {
     };
   }
   function onVisible() {
-    if (!document.hidden && globe) updateDay();
+    if (!document.hidden && globe) updatePeriod();
   }
   function positionDot() {
     const host = $("#news-types"),
@@ -258,7 +259,7 @@ window.LexNews = (() => {
         jur = "";
         type = "全部";
         $("#today-stamp").value = "0";
-        updateDay();
+        updatePeriod();
       };
       box.append(reset);
       list.replaceChildren(box);
@@ -361,7 +362,7 @@ window.LexNews = (() => {
             : countryName(code),
         onPick: (code) => readFeed(mapJurisdiction(code), "全部"),
       });
-      updateDay();
+      updatePeriod();
       const firstRegion = keys.includes("cn") ? "cn" : items[0]?.jur;
       globe.start(points[firstRegion] || [35, 22]);
       document.addEventListener("visibilitychange", onVisible);
@@ -380,11 +381,11 @@ window.LexNews = (() => {
       console.error("Topic view could not load", err);
     }
   }
-  $("#today-stamp").onchange = () => { if (globe) updateDay(); };
+  $("#today-stamp").onchange = () => { if (globe) updatePeriod(); };
   window.addEventListener("lexatlas-edition", () => {
     if (!globe || !activeField) return;
     records = activeField.records;
-    updateDay();
+    updatePeriod();
   });
   return { open, close };
 })();

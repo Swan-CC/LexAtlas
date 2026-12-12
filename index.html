@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#f0f0ee" />
     <title>LexAtlas · 选择法律领域</title>
-    <meta name="description" content="上下滚动图册，选择你想探索的法律领域。" />
+    <meta name="description" content="LexAtlas 全球法律图鉴，每周一更新。翻阅 12 个法律专题，探索各法域的法规与资讯。" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="ink.css" />
     <link rel="stylesheet" href="gallery.css?v=paper-2" />
@@ -17,9 +17,9 @@
     <script defer src="topics.js"></script>
     <script defer src="news-items.js"></script>
     <script defer src="collected.js"></script>
-    <script defer src="practice.js?v=daily-1"></script>
-    <script defer src="news.js?v=period-2"></script>
-    <script defer src="gallery.js?v=daily-1"></script>
+    <script defer src="practice.js?v=weekly-1"></script>
+    <script defer src="news.js?v=weekly-1"></script>
+    <script defer src="gallery.js?v=weekly-1"></script>
     <script defer src="live-news.js"></script>
   </head>
   <body>
@@ -100,10 +100,10 @@
             <div id="detail-fields" class="practice-links"></div>
             <select id="practice-picker" aria-label="切换业务领域"></select>
           </nav>
-          <select class="today-stamp" id="today-stamp" aria-label="按北京时间筛选收录日期">
-            <option value="1">今日</option>
-            <option value="3">近三天</option>
-            <option value="7">近一周</option>
+          <select class="today-stamp" id="today-stamp" aria-label="按北京时间筛选收录周次" title="每周一更新 · 按北京时间统计">
+            <option value="week" selected>本周</option>
+            <option value="previous">上周</option>
+            <option value="four">近四周</option>
             <option value="0">全部日期</option>
           </select>
         </header>
@@ -124,7 +124,7 @@
           <output id="globe-tooltip" hidden></output>
         </figure>
         <div class="hero-caption">
-          <p class="hero-edition">(<time id="map-day"></time>)</p>
+          <p class="hero-edition">(<span id="map-day"></span>)</p>
           <h1 id="detail-title" tabindex="-1">
             <span id="detail-zh" lang="zh-CN"></span
             ><span id="detail-en" lang="en"></span>
@@ -132,7 +132,7 @@
           <dl class="field-stats">
             <div>
               <dt id="period-label" title="按北京时间统计所选期间加入图册的文献">
-                今日收录文献
+                本周收录文献
               </dt>
               <dd><span id="today-count">—</span><small> 篇</small></dd>
             </div>

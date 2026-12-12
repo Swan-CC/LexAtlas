@@ -1,5 +1,165 @@
 window.lexCollected = [
   {
+    "id": "collected-29cead0cfc820d0963c1",
+    "fields": [
+      "disputes",
+      "labor"
+    ],
+    "title": "英国就业上诉法庭审理伦敦交通局劳动赔偿及复议上诉",
+    "summary": "本案涉及不公正解雇和歧视争议中的赔偿裁决及复议裁决。上诉人在审理中撤回首项理由，其余理由因上诉程序不成立和／或理由不能成立被驳回。",
+    "jur": "gb",
+    "publisher": "英国就业上诉法庭",
+    "date": "2026-12-11",
+    "kind": "司法案例",
+    "url": "https://assets.publishing.service.gov.uk/media/6b1be405aa474bcabefc463f/Mr_J_White_v__1__Transport_for_London__2__Mr_J_Burdon__3__Mr_K_Sarr__2026__EAT_197.pdf",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-3a176e62d3d6d11a4111",
+    "fields": [
+      "capital",
+      "company",
+      "compliance"
+    ],
+    "title": "吉林证监局处罚瑞科汉斯逾期披露年报行为",
+    "summary": "吉林证监局认定吉林瑞科汉斯电气股份有限公司未按期披露 2025 年年度报告，对公司给予警告并罚款 50 万元，对相关主管人员给予警告并罚款 20 万元。",
+    "jur": "cn",
+    "publisher": "中国证券监督管理委员会吉林监管局",
+    "date": "2026-12-11",
+    "kind": "监管执法",
+    "url": "https://www.csrc.gov.cn/jilin/c103788/c7676719/content.shtml",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-c2e0526439cf3d31523c",
+    "fields": [
+      "capital"
+    ],
+    "title": "美国 SEC 公布 LCH SA 信用违约掉期清算延长一小时的备案",
+    "summary": "LCH SA 拟将 CDSClear 清算时段的纽约时间收市时间从 16:30 延至 17:30。SEC 公告载明相关规则备案时即生效，实际实施仍取决于清算机构取得所需监管批准。",
+    "jur": "us",
+    "publisher": "Securities and Exchange Commission",
+    "date": "2026-12-11",
+    "kind": "立法动态",
+    "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25167/self-regulatory-organizations-lch-sa-notice-of-filing-and-immediate-effectiveness-of-proposed-rule",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-deb4383fe62f6484951b",
+    "fields": [
+      "capital"
+    ],
+    "title": "美国 SEC 发布注销 20 家证券过户代理机构登记的命令",
+    "summary": "SEC 注销附件所列 20 家过户代理机构的登记。命令认定所列机构已不再存续或不再从事证券过户代理业务。",
+    "jur": "us",
+    "publisher": "Securities and Exchange Commission",
+    "date": "2026-12-11",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25169/order-cancelling-registrations-of-certain-transfer-agents",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-324d9248b1b3854ab2af",
+    "fields": [
+      "labor"
+    ],
+    "title": "美国劳工部发布外籍工作人员通行工资计算最终规则",
+    "summary": "规则修订特定 EB-2、EB-3 永久劳工认证和 H-1B、H-1B1、E-3 项目适用的四档工资标准计算方法，继续使用官方职业就业及工资调查。",
+    "jur": "us",
+    "publisher": "Labor Department, Employment and Training Administration",
+    "date": "2026-12-11",
+    "kind": "立法动态",
+    "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-d362ecb49e7d0ed3fbf9",
+    "fields": [
+      "intl"
+    ],
+    "title": "美国推迟对中国特定胺类化合物反补贴调查初裁",
+    "summary": "美国商务部将初裁期限从 2026 年 12 月 23 日延至不晚于 2027 年 2 月 26 日。此项通知调整调查时限。",
+    "jur": "us",
+    "publisher": "Commerce Department, International Trade Administration",
+    "date": "2026-12-11",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25233/certain-amine-compounds-from-the-peoples-republic-of-china-postponement-of-preliminary-determination",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-c018d343aba2d9a57eaf",
+    "fields": [
+      "labor"
+    ],
+    "title": "美国临时规则提高 2027 财年 H-2B 非农业临时签证配额",
+    "summary": "美国依据限时授权增加最多 64,716 个 H-2B 签证名额，分三批配置。规则限定指定国家的申请者，并要求用人企业证明面临严重且难以弥补的财务损失。",
+    "jur": "us",
+    "publisher": "Homeland Security Department, Labor Department, Employment and Training Administration",
+    "date": "2026-12-11",
+    "kind": "立法动态",
+    "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25257/exercise-of-time-limited-authority-to-increase-the-fiscal-year-2027-numerical-limitation-for-the",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-976d5712e92d394d43d7",
+    "fields": [
+      "competition"
+    ],
+    "title": "英国 CMA 发布公路燃油零售竞争年度监测报告",
+    "summary": "CMA 发现，英国燃油零售价在相邻地区也可有明显差异，竞争较弱的地区价格往往更高。报告评估了 Fuel Finder 开放数据计划及价格比较工具的作用。",
+    "jur": "gb",
+    "publisher": "英国竞争与市场管理局（CMA）",
+    "date": "2026-12-11",
+    "kind": "研究报告",
+    "url": "https://www.gov.uk/government/publications/road-fuel-annual-monitoring-report-december-2026",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-7ae47927efaa0e487672",
+    "fields": [
+      "ai",
+      "compliance"
+    ],
+    "title": "上海市通信管理局约谈哔哩哔哩并要求限期整改",
+    "summary": "上海市通信管理局在反诈检查后会同上海市公安局反诈中心约谈平台负责人，要求加强风险监测、核验分发应用和小程序运营主体、改进涉诈线索处置。",
+    "jur": "cn",
+    "publisher": "上海市通信管理局",
+    "date": "2026-12-11",
+    "kind": "监管执法",
+    "url": "https://www.miit.gov.cn/jgsj/waj/gzdt/art/2026/art_b972ba700f854700918204c0544100a5.html",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-0082ac7c7b043bb78684",
+    "fields": [
+      "compliance",
+      "copyright"
+    ],
+    "title": "市场监管总局公布 2026 年前三季度打击侵权假冒统计",
+    "summary": "市场监管总局通报，各类相关专项行动前三季度共查处案件 55.5 万件，其中商标侵权、假冒专利案件 2.2 万件。",
+    "jur": "cn",
+    "publisher": "国家市场监督管理总局",
+    "date": "2026-12-11",
+    "kind": "监管执法",
+    "url": "https://www.samr.gov.cn/xw/zj/art/2026/art_04f198e594414b45b96bb70cd6b46a7c.html",
+    "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-41bcef85607ac0666901",
+    "fields": [
+      "company",
+      "competition"
+    ],
+    "title": "英国 CMA 公开 BT 收购 TalkTalk 案的一项附条件豁免",
+    "summary": "CMA 在并购审查期间豁免业务隔离命令的部分条款，允许目标公司在限定条件下任命一名人员。豁免要求维持双方业务隔离，并限制商业敏感信息的共享。",
+    "jur": "gb",
+    "publisher": "英国竞争与市场管理局（CMA）",
+    "date": "2026-12-10",
+    "kind": "监管执法",
+    "url": "https://assets.publishing.service.gov.uk/media/6b197b579155be4b7811ec92/_Derogation_4_December_2026___.pdf",
+    "collectedOn": "2026-12-12"
+  },
+  {
     "id": "collected-cb02b48d64dd754c158f",
     "fields": [
       "disputes",
@@ -89,6 +249,21 @@ window.lexCollected = [
     "kind": "监管执法",
     "url": "https://ofac.treasury.gov/recent-actions/20261210",
     "collectedOn": "2026-12-11"
+  },
+  {
+    "id": "collected-aedcade12f96c8103402",
+    "fields": [
+      "compliance",
+      "intl"
+    ],
+    "title": "欧盟委员会提出《欧洲产品法案》",
+    "summary": "提案拟统一产品合规、认可及市场监管框架，规定数字产品护照的通用安排，并提出在线市场经营者配合监管的要求。",
+    "jur": "eu",
+    "publisher": "欧盟委员会",
+    "date": "2026-12-10",
+    "kind": "立法动态",
+    "url": "https://single-market-economy.ec.europa.eu/document/download/d2a8f392-f39b-422a-8ff0-fe4a551a0eea_en?filename=COM_2026_1184_1_EN_ACT_part1_v11.pdf",
+    "collectedOn": "2026-12-12"
   },
   {
     "id": "collected-786a9ab6474b80ef245a",
@@ -504,4 +679,4 @@ window.lexCollected = [
     "collectedOn": "2026-12-09"
   }
 ];
-window.lexCollectedRevision = "2026-12-11T07:35:28.867002+00:00";
+window.lexCollectedRevision = "2026-12-12T04:45:15.480979+00:00";

@@ -74,7 +74,7 @@ def uk_hit(title, link, stamp, **extra):
 def discover(client, source, start, end):
     if source.mode == "search":
         words, bodies = UK[source.agency]
-        params = dict(q=words, filter_organisations=bodies, count=50,
+        params = dict(q=words, filter_organisations=bodies, count=350,
                       filter_public_timestamp=f"from:{start},to:{end}",
                       fields="title,link,public_timestamp,content_store_document_type,organisations")
         page = json.loads(client.get(source.endpoint + "?" + urlencode(params, doseq=True)))

@@ -217,9 +217,9 @@ def review_policy_lead(db, data):
 def import_verified_edition(db, entries, selected=None):
     """Import original-source records that were individually verified for publication."""
     if not isinstance(entries, list):
-        raise ValueError("每日审稿必须是 JSON 条目数组")
-    db.execute("INSERT OR IGNORE INTO source(id,name,endpoint,policy,enabled) VALUES(?,?,?,?,0)",
-               (DAILY_EDITION, "每日公开资讯审稿", "", "逐条核对官方原文后录入"))
+        raise ValueError("每周审稿必须是 JSON 条目数组")
+    db.execute("INSERT INTO source(id,name,endpoint,policy,enabled) VALUES(?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
+               (DAILY_EDITION, "每周公开资讯审稿", "", "逐条核对官方原文后录入"))
     changed = 0
     for entry in entries:
         link = canonical(entry["url"])
@@ -372,7 +372,7 @@ def main():
             if args.command=="import-verified-edition":
                 with db:
                     changed = import_verified_edition(db, json.loads(args.file.read_text(encoding="utf-8")))
-                print("每日审稿写入", changed)
+                print("每周审稿写入", changed)
             if args.command=="review-lead":
                 with db:
                     review_policy_lead(db,json.loads(args.file.read_text()))

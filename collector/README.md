@@ -4,7 +4,7 @@
 
 ## 日常入口
 
-按[每日采集、审稿和发布流程](WORKFLOW.md)操作。运行 `python3 collector/intake.py` 生成本机清单，审核后由 `publish.py` 负责预检、发布和验证。下面的低层命令供单条维护和排查问题时使用。
+按[每周采集、审稿和发布流程](WORKFLOW.md)操作。运行 `python3 collector/intake.py` 生成本机清单，审核后由 `publish.py` 负责预检、发布和验证。下面的低层命令供单条维护和排查问题时使用。
 
 ## 运行与审核
 
@@ -44,7 +44,7 @@ python3 collector/collect.py show 478
 
 ## 低层批量导入（仅用于维护）
 
-从每日采集稿中筛出已阅读官方全文并核实要素的记录，将中文摘要、来源和审核依据写入本机 JSON。`import-verified-edition` 以事务导入，重复执行同一批记录不会重发，同一联邦公报的联邦公报链接和 GovInfo 刊本会合并。
+从周报中筛出已阅读官方全文并核实要素的记录，将中文摘要、来源和审核依据写入本机 JSON。`import-verified-edition` 以事务导入，重复执行同一批记录不会重发，同一联邦公报的联邦公报链接和 GovInfo 刊本会合并。
 
 ```sh
 python3 collector/collect.py import-verified-edition /path/to/verified-edition.json
@@ -52,9 +52,9 @@ python3 collector/collect.py import-verified-edition /path/to/verified-edition.j
 
 条目使用 `identifier`、`url`、`published`、`jurisdiction`、`publisher`、`legal_status`、可选的 `effective`、`title_zh`、`summary_zh`、`key_points`、`kind`、`topics`、`review` 和 `evidence`。只有通过审核的公开记录会写入 `dist/collected.js`，`collectedOn` 为通过审核而加入图鉴的北京时间日期。首次上线含 `live-news.js` 的前端之后，只需同步仓库里的公开快照。打开网站会检查新快照，打开的页面每五分钟检查一次。访问不到资料源时，页面使用站点随附或本次浏览已加载的版本。
 
-## 每六小时运行
+## 每周一运行
 
-macOS 执行 `python3 collector/install_schedule.py` 安装或更新用户 LaunchAgent。每天按系统时区 00:00、06:00、12:00、18:00 启动，当前时区为上海。需要用户会话和联网。系统休眠错过的日历触发通常在唤醒后合并运行，关机期间无法采集，下次成功时按游标补取。更换项目路径后需重新安装。
+macOS 执行 `python3 collector/install_schedule.py` 安装或更新用户 LaunchAgent。每周一按系统时区 08:00 启动，当前时区为上海。需要用户会话和联网。系统休眠错过的日历触发通常在唤醒后合并运行，关机期间无法采集，下次成功时按游标补取。更换项目路径后需重新安装。
 
 ```sh
 launchctl print gui/$(id -u)/org.lexatlas.public-news
@@ -75,7 +75,7 @@ launchctl kickstart gui/$(id -u)/org.lexatlas.public-news
 | [FTC 官方 RSS 目录](https://www.ftc.gov/news-events/stay-connected/ftc-rss-feeds) | 官方所列新闻稿 feed 实测 HTTP 404。参考[网站内容政策](https://www.ftc.gov/policy-notices/website-policy)，不转抓正文；后续正常轮次重查。 |
 | [EUR-Lex 订阅说明](https://eur-lex.europa.eu/content/help/search/predefined-rss.html) | 当前环境返回访问验证，robots 为 HTTP 202，没有取得可验证的实时 feed。暂缓，不推测入口。 |
 
-暂缓来源每轮记录原因，不重复请求受限内容。新增的英国与期刊渠道见[每日流程](WORKFLOW.md)。正式公开的核验样例是[美国政府出版局正式刊本 2026-24792](https://www.govinfo.gov/content/pkg/FR-2026-12-07/html/2026-24792.htm)。
+暂缓来源每轮记录原因，不重复请求受限内容。新增的英国与期刊渠道见[每周流程](WORKFLOW.md)。正式公开的核验样例是[美国政府出版局正式刊本 2026-24792](https://www.govinfo.gov/content/pkg/FR-2026-12-07/html/2026-24792.htm)。
 
 ## 免费替代入口复测（2026-12-09，替代上表的当前状态）
 

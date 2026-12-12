@@ -42,14 +42,18 @@ def priority(entry):
 
 def refresh(db, today):
     clients = {}
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=6)
+    monday = today - timedelta(days=today.weekday())
+    cutoff = datetime.combine(monday, datetime.min.time(), collect.SHANGHAI)
     for key in collect.SOURCES:
         last = latest(db, key)
         if not last or datetime.fromisoformat(last["finished"]) < cutoff:
             collect.harvest(db, key, today, clients)
 
 
-def queue(db, today, days):
+def queue(db, today, days=None):
+    # Include changes published after the preceding Monday's morning scan.
+    if days is None:
+        days = 8 + today.weekday()
     start = today - timedelta(days=days - 1)
     since = datetime.combine(start, datetime.min.time(), collect.SHANGHAI).astimezone(timezone.utc).isoformat()
     sources = {}
@@ -162,7 +166,8 @@ def originals(db, folder, ids):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--offline", action="store_true", help="Use only the existing local database")
-    cli.add_argument("--days", type=int, choices=range(1, 31), default=3, metavar="1..30")
+    cli.add_argument("--days", type=int, choices=range(1, 31), metavar="1..30",
+                     help="Override the default window from last Monday through the collection date")
     cli.add_argument("--originals", type=int, nargs="+", metavar="ITEM_ID")
     args = cli.parse_args()
     today = datetime.now(collect.SHANGHAI).date()

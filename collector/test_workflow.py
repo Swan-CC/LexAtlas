@@ -37,6 +37,20 @@ class ReviewTest(unittest.TestCase):
                             [(key, s.name, s.endpoint, s.evidence) for key, s in collect.SOURCES.items()])
         self.db.commit()
 
+    def test_weekly_window_and_shanghai_monday_refresh(self):
+        monday = date(2027, 1, 4)
+        self.assertEqual(intake.queue(self.db, monday)["start"], "2026-12-28")
+        self.assertEqual(intake.queue(self.db, date(2027, 1, 10))["start"], "2026-12-28")
+        self.assertEqual(intake.queue(self.db, monday, days=15)["start"], "2026-12-21")
+        with patch.dict(collect.SOURCES, {"fr": collect.SOURCES["fr"]}, clear=True), \
+                patch.object(intake, "latest") as latest, patch.object(collect, "harvest") as harvest:
+            latest.return_value = {"finished": "2027-01-03T15:59:59+00:00"}
+            intake.refresh(self.db, monday)
+            harvest.assert_called_once()
+            latest.return_value = {"finished": "2027-01-03T16:00:00+00:00"}
+            intake.refresh(self.db, date(2027, 1, 10))
+            harvest.assert_called_once()
+
     def test_zero_is_valid_only_for_empty_first_page(self):
         def read(*pages):
             client = Mock()

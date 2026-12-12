@@ -11,8 +11,12 @@ const sites = {
   WorkBuddy: "https://a1c65757face2adde.app.workbuddy.host/?sharecode=SBKXXKLDFP",
 };
 const { records, revision, today, changed } = JSON.parse(fs.readFileSync(0, "utf8"));
-const sample = records.find(r => changed.includes(r.id) && r.collectedOn === today)
-  || records.find(r => r.collectedOn === today) || records[0];
+const monday = new Date(today + "T00:00:00Z");
+monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+const weekStart = monday.toISOString().slice(0, 10);
+const thisWeek = r => r.collectedOn >= weekStart && r.collectedOn <= today;
+const sample = records.find(r => changed.includes(r.id) && thisWeek(r))
+  || records.find(thisWeek) || records[0];
 
 async function verify(browser, [name, url]) {
   const page = await browser.newPage({ timezoneId: "Asia/Shanghai", reducedMotion: "reduce" });
@@ -23,16 +27,18 @@ async function verify(browser, [name, url]) {
     await page.locator('script[src*="live-news.js"]').waitFor({ state: "attached" });
     await page.waitForFunction(v => window.lexCollectedRevision === v, revision);
     assert.deepEqual(await page.evaluate(() => window.lexCollected), records);
-    await page.locator("#news-list article").first().waitFor({ state: "attached" });
-    const period = sample.collectedOn === today ? "1" : "0";
-    await page.locator("#today-stamp").selectOption(period);
+    const picker = page.locator("#today-stamp");
+    await page.waitForFunction(() => document.querySelector("#today-count")?.textContent !== "—");
+    assert.equal(await picker.inputValue(), "week", "页面尚未启用本周筛选");
+    assert.equal(await page.locator("#period-label").textContent(), "本周收录文献");
+    if (!thisWeek(sample)) await picker.selectOption("0");
     const row = page.locator("#news-list article").filter({ hasText: sample.title }).first();
     await row.scrollIntoViewIfNeeded();
     await row.waitFor({ state: "visible" });
     assert.equal(await row.locator("h3").textContent(), sample.title);
     assert.equal(await row.locator("small").textContent(), sample.publisher);
     assert.equal(await row.locator("a").getAttribute("href"), sample.url);
-    console.log(name, "通过", revision, period === "1" ? "今日" : "全部", sample.title);
+    console.log(name, "通过", revision, thisWeek(sample) ? "本周" : "全部", sample.title);
   } catch (error) {
     console.error(name, "未通过", error.message.slice(0, 280));
     process.exitCode = 1;

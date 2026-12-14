@@ -1,5 +1,49 @@
 window.lexCollected = [
   {
+    "id": "collected-0739bcbcba8b606b2229",
+    "fields": [
+      "privacy"
+    ],
+    "title": "美国教育部更正学生贷款数据比对公告中的数据来源和人员范围",
+    "summary": "教育部更正了 8 月公告中误引的退伍军人事务部信息。数据由社会保障署提供，比对对象为持有《高等教育法》第四编贷款且经该署认定残疾状况预计不会改善的个人。",
+    "jur": "us",
+    "publisher": "Education Department",
+    "date": "2026-12-14",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25344/privacy-act-of-1974-matching-program",
+    "collectedOn": "2026-12-14"
+  },
+  {
+    "id": "collected-83ab68e13eea2329837f",
+    "fields": [
+      "labor",
+      "privacy"
+    ],
+    "title": "美国退伍军人事务部撤销单列的员工薪资记录系统",
+    "summary": "退伍军人事务部确认，现有人事与会计综合数据系统已涵盖员工薪资处理及报告记录，因此撤销单列的 208VA0478C 记录系统。",
+    "jur": "us",
+    "publisher": "Veterans Affairs Department",
+    "date": "2026-12-14",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25377/privacy-act-of-1974-system-of-records",
+    "collectedOn": "2026-12-14"
+  },
+  {
+    "id": "collected-e956b82748e9cd6dbbeb",
+    "fields": [
+      "company",
+      "labor"
+    ],
+    "title": "NKCR 拟收购铁路，申请豁免提前通知员工的要求",
+    "summary": "NKCR 拟向 BNSF 买下目前租用的约 45.4 英里铁路。美国地面运输委员会将另行决定是否豁免提前 60 天通知员工和工会的要求，并确定收购豁免生效日。",
+    "jur": "us",
+    "publisher": "Surface Transportation Board",
+    "date": "2026-12-14",
+    "kind": "商业交易",
+    "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25384/nebraska-kansas-and-colorado-railway-llc-acquisition-exemption-bnsf-railway-company",
+    "collectedOn": "2026-12-14"
+  },
+  {
     "id": "collected-29cead0cfc820d0963c1",
     "fields": [
       "disputes",
@@ -43,6 +87,20 @@ window.lexCollected = [
     "kind": "立法动态",
     "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25167/self-regulatory-organizations-lch-sa-notice-of-filing-and-immediate-effectiveness-of-proposed-rule",
     "collectedOn": "2026-12-12"
+  },
+  {
+    "id": "collected-fe1094660ff0ecb10ff1",
+    "fields": [
+      "capital"
+    ],
+    "title": "美国证交会公布 LCH SA 信用违约互换清算费率调整备案",
+    "summary": "LCH SA 拟将 CDSClear 普通会员不限量方案的年度固定费上调 3.5%。规则变更于 2026 年 11 月 25 日备案时生效，主要费率调整计划于 2027 年 1 月 1 日实施，仍取决于取得所需监管批准。",
+    "jur": "us",
+    "publisher": "Securities and Exchange Commission",
+    "date": "2026-12-11",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/11/2026-25168/self-regulatory-organizations-lch-sa-notice-of-filing-and-immediate-effectiveness-of-proposed-rule",
+    "collectedOn": "2026-12-14"
   },
   {
     "id": "collected-deb4383fe62f6484951b",
@@ -281,6 +339,20 @@ window.lexCollected = [
     "collectedOn": "2026-12-11"
   },
   {
+    "id": "collected-8997a02c855992f622b2",
+    "fields": [
+      "company"
+    ],
+    "title": "美联储征求对 Commons Bancorp 收购银行控股公司的意见",
+    "summary": "Commons Bancorp 申请收购 New Richmond Bancorporation，借此成为银行控股公司并间接取得 RiverHills Bank。美联储就该申请征求书面意见。",
+    "jur": "us",
+    "publisher": "Federal Reserve System",
+    "date": "2026-12-10",
+    "kind": "商业交易",
+    "url": "https://www.federalregister.gov/documents/2026/12/10/2026-25066/formations-of-acquisitions-by-and-mergers-of-bank-holding-companies",
+    "collectedOn": "2026-12-14"
+  },
+  {
     "id": "collected-38d8dc0aab141c6ad66c",
     "fields": [
       "capital",
@@ -486,6 +558,20 @@ window.lexCollected = [
     "collectedOn": "2026-12-10"
   },
   {
+    "id": "collected-e333b6a57d384d7fc25d",
+    "fields": [
+      "compliance"
+    ],
+    "title": "英国 CMA 公开 StubHub UK 强制收费案最终侵权通知书非保密版",
+    "summary": "英国竞争与市场管理局于 12 月 8 日公开通知书非保密版。案件涉及购票初始总价中强制费用的展示。该局已于 6 月 23 日作出通知并宣布和解，罚款为 889,200 英镑。",
+    "jur": "gb",
+    "publisher": "英国竞争与市场管理局（CMA）",
+    "date": "2026-12-08",
+    "kind": "监管执法",
+    "url": "https://assets.publishing.service.gov.uk/media/6b17c559682df405dfebde6f/Final_Infringement_Notice_StubHub.pdf",
+    "collectedOn": "2026-12-14"
+  },
+  {
     "id": "collected-1e82cb2d074e3a90b85e",
     "fields": [
       "company",
@@ -679,4 +765,4 @@ window.lexCollected = [
     "collectedOn": "2026-12-09"
   }
 ];
-window.lexCollectedRevision = "2026-12-12T04:45:15.480979+00:00";
+window.lexCollectedRevision = "2026-12-14T07:08:58.793841+00:00";

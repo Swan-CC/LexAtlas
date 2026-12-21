@@ -1,5 +1,108 @@
 window.lexCollected = [
   {
+    "id": "collected-a4c59659b20ed7d011bb",
+    "fields": [
+      "company"
+    ],
+    "title": "美联储就 KeySavings Bancorp 收购银行的申请征求意见",
+    "summary": "KeySavings Bancorp 申请收购威斯康星州的 KeySavings Bank，借此成为银行控股公司。美联储已开放书面意见征集。",
+    "jur": "us",
+    "publisher": "Federal Reserve System",
+    "date": "2026-12-21",
+    "kind": "商业交易",
+    "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25939/formations-of-acquisitions-by-and-mergers-of-bank-holding-companies",
+    "collectedOn": "2026-12-21"
+  },
+  {
+    "id": "collected-df2a402e29686d1e8606",
+    "fields": [
+      "compliance",
+      "intl"
+    ],
+    "title": "美国财政部公布网络制裁名单变动，涉及两名个人和六家实体",
+    "summary": "美国海外资产控制办公室于 12 月 15 日将两名个人和六家实体列入特别指定国民和被封锁人员名单。其受美国管辖的财产及财产权益被冻结，美国人通常不得与其交易。",
+    "jur": "us",
+    "publisher": "Treasury Department, Foreign Assets Control Office",
+    "date": "2026-12-18",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/18/2026-25813/notice-of-ofac-sanctions-action",
+    "collectedOn": "2026-12-21"
+  },
+  {
+    "id": "collected-40bc2518a6c82e731550",
+    "fields": [
+      "competition",
+      "compliance"
+    ],
+    "title": "英国 CMA 就建筑工程涉嫌串标向涉案方发出异议声明",
+    "summary": "英国竞争与市场管理局初步认为，13 家承包商和建筑测量机构涉嫌参与串标，可能涉及超过 1,100 项招标。涉案方可在最终决定作出前回应。",
+    "jur": "gb",
+    "publisher": "英国竞争与市场管理局（CMA）",
+    "date": "2026-12-18",
+    "kind": "监管执法",
+    "url": "https://www.gov.uk/government/news/cma-provisionally-finds-13-businesses-involved-in-illegal-construction-cartel",
+    "collectedOn": "2026-12-21"
+  },
+  {
+    "id": "collected-93712fea130ef1024827",
+    "fields": [
+      "compliance",
+      "intl"
+    ],
+    "title": "英国更新 43 项开放通用出口许可，明确报关登记编号要求",
+    "summary": "对需要登记的许可，出口商须在首次使用前登记，并在相关出口报关时填入许可登记编号。已有登记继续有效。适用的 2026 年度出口报告仍须于 2027 年 1 月 31 日前通过 SPIRE 提交。",
+    "jur": "gb",
+    "publisher": "英国出口管制联合部门（ECJU）",
+    "date": "2026-12-18",
+    "kind": "监管执法",
+    "url": "https://www.gov.uk/government/publications/notice-to-exporters-202628-updates-to-43-open-general-export-licenses-ogels/nte-202628-updates-to-43-open-general-export-licenses-ogels",
+    "collectedOn": "2026-12-21"
+  },
+  {
+    "id": "collected-135a870ad3763fedb497",
+    "fields": [
+      "capital"
+    ],
+    "title": "美国证交会延长 Nasdaq ISE 短期期权行权价间距提案审查期",
+    "summary": "Nasdaq ISE 拟调整符合条件的部分 ETF 期权的行权价间距。美国证交会将采取下一步行动的期限延至 2027 年 2 月 2 日。",
+    "jur": "us",
+    "publisher": "Securities and Exchange Commission",
+    "date": "2026-12-17",
+    "kind": "监管执法",
+    "url": "https://www.federalregister.gov/documents/2026/12/17/2026-25654/self-regulatory-organizations-nasdaq-ise-llc-notice-of-designation-of-a-longer-period-for-commission",
+    "collectedOn": "2026-12-21"
+  },
+  {
+    "id": "collected-60ddacb732e94551b735",
+    "fields": [
+      "company",
+      "investment"
+    ],
+    "title": "英国附条件批准 Cockenzie Storage B 收购交易",
+    "summary": "英国依据《国家安全与投资法》作出最终命令。任命或更换购电运营方、场站运营方及特定承包商前，当事人须事先通知并取得批准，还须限制对电池储能运行系统的访问。",
+    "jur": "gb",
+    "publisher": "英国内阁办公室",
+    "date": "2026-12-15",
+    "kind": "监管执法",
+    "url": "https://www.gov.uk/government/publications/acquisition-of-cockenzie-storage-b-limited-by-cockenzie-b-holdco-uk-limited/acquisition-of-cockenzie-storage-b-limited-by-cockenzie-b-holdco-uk-limited",
+    "collectedOn": "2026-12-21"
+  },
+  {
+    "id": "collected-87d4648553cf10f09fb9",
+    "fields": [
+      "company",
+      "investment"
+    ],
+    "title": "英国对 Orrell 储能项目控制权收购附加安全条件",
+    "summary": "Equinox BESS Holdings 1 于 11 月 4 日取得 Orrell Energy Storage 全部股权和表决权。英国政府附条件批准该收购，要求限制对储能运行系统的访问，并事先报批指定运营方和承包商的任命或变更。",
+    "jur": "gb",
+    "publisher": "英国内阁办公室",
+    "date": "2026-12-15",
+    "kind": "监管执法",
+    "url": "https://www.gov.uk/government/publications/acquisition-of-orrell-energy-storage-limited-by-equinox-bess-holdings-1-limited/acquisition-of-orrell-energy-storage-limited-by-equinox-bess-holdings-1-limited",
+    "collectedOn": "2026-12-21"
+  },
+  {
     "id": "collected-0739bcbcba8b606b2229",
     "fields": [
       "privacy"
@@ -765,4 +868,4 @@ window.lexCollected = [
     "collectedOn": "2026-12-09"
   }
 ];
-window.lexCollectedRevision = "2026-12-14T07:08:58.793841+00:00";
+window.lexCollectedRevision = "2026-12-21T08:40:49.433610+00:00";
